@@ -1,0 +1,50 @@
+[
+  {
+    "source": "https://github.com/pallets/flask/pull/6095#discussion_r3578161016",
+    "original_commit": "bcad8d2a467919c21b99eda27d862d1fd8db3b3a",
+    "path": "tests/conftest.py",
+    "text": "actualy keep this fixture and use \r\n\r\nwith pytest.MonkeyPatch.context() as mp:\r\n   ...\r\n   yield ....",
+    "expected_tone": "none",
+    "expected_action": "request_edit"
+  },
+  {
+    "source": "https://github.com/pallets/flask/pull/6095#discussion_r3578257350",
+    "original_commit": "bcad8d2a467919c21b99eda27d862d1fd8db3b3a",
+    "path": "tests/conftest.py",
+    "text": "Good idea!",
+    "expected_tone": "approval",
+    "expected_action": "none"
+  },
+  {
+    "source": "https://github.com/pallets/flask/pull/6096#discussion_r3580384102",
+    "original_commit": "67d2e8f7e018dc7c64f6fccc1fb420b7f7dd0164",
+    "path": "src/flask/app.py",
+    "text": "`sn_port` changed to int/none, that's the reason for this change",
+    "expected_tone": "none",
+    "expected_action": "explain"
+  },
+  {
+    "source": "https://github.com/pallets/flask/pull/6096#discussion_r3580389718",
+    "original_commit": "67d2e8f7e018dc7c64f6fccc1fb420b7f7dd0164",
+    "path": "src/flask/app.py",
+    "text": "Mypy: Redundant cast to \"str\"",
+    "expected_tone": "none",
+    "expected_action": "report_diagnostic"
+  },
+  {
+    "source": "https://github.com/pallets/flask/pull/6096#discussion_r3580425176",
+    "original_commit": "67d2e8f7e018dc7c64f6fccc1fb420b7f7dd0164",
+    "path": "src/flask/testing.py",
+    "text": "That's the part I was unsure about. \r\nHostname can be `None`, so I used the behavior from the werkzeug change you mentioned:\r\n\r\n`hostname = url.hostname or \"localhost\"`",
+    "expected_tone": "uncertainty",
+    "expected_action": "explain"
+  },
+  {
+    "source": "https://github.com/pallets/flask/blob/548994ea0c61465574cbfdd636a894a692f54b94/tests/conftest.py#L71-L72",
+    "original_commit": "548994ea0c61465574cbfdd636a894a692f54b94",
+    "path": "tests/conftest.py",
+    "text": "    # make sure we're not leaking a request context since we are\n    # testing flask internally in debug mode in a few cases",
+    "expected_tone": "none",
+    "expected_action": "explain"
+  }
+]

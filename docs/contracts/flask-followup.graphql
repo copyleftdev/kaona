@@ -1,0 +1,9 @@
+query {
+  repository(owner: "pallets", name: "flask") {
+    pullRequest(number: 6158) {
+      number state mergedAt baseRefOid headRefOid mergeCommit { oid }
+      closingIssuesReferences(first: 3) { totalCount nodes { number } }
+    }
+  }
+  rateLimit { cost }
+}

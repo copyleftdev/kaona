@@ -1,0 +1,14 @@
+{
+  "repository": "danielmiessler/Fabric",
+  "graph_sha256": "eea7898fb77a6bb55076b502d91ad423032597da60e31903937106f640025583",
+  "event_ordinal": 401,
+  "commit": "725c6f9327f8157f80a387a1e729306936808f9d",
+  "edge_counts": {
+    "authored_merge": 1,
+    "mentions_pr": 1,
+    "merged": 1,
+    "opened": 1,
+    "references_closing_issue": 1,
+    "reviewed": 1
+  }
+}

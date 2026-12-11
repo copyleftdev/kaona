@@ -1,0 +1,16 @@
+[
+  {
+    "repository": "kaona/sample",
+    "reference": "HEAD",
+    "file": "d1df6b8cea5eda4d997794b93f9ce09b777b8ab66c07a7b1ee093250d9a4dd78.sqlite",
+    "sha256": "d1df6b8cea5eda4d997794b93f9ce09b777b8ab66c07a7b1ee093250d9a4dd78",
+    "sources": [
+      {
+        "title": "About the sample",
+        "kind": "Report",
+        "file": "study.txt",
+        "sha256": "17f86121c0840c2b613a810e583851fa14a846677465888ce8f2390567c433f3"
+      }
+    ]
+  }
+]

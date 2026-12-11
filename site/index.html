@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d10"><meta name="description" content="Explore a city built from Git history. Kaona is a local repository forensics CLI and MCP server.">
+<title>Kaona — Read between commits</title><link rel="stylesheet" href="./style.css"><script defer src="./study.js"></script><script defer src="./city.js"></script><script defer src="./evidence.js"></script><script defer src="./cases.js"></script></head>
+<body><header><a class="brand" href="#top" aria-label="Kaona home"><i aria-hidden="true">◈</i> kaona<span>.</span></a><nav><a href="#patch">Inside a commit</a><a href="#uses">Use cases</a><a href="#start">Quickstart ↗</a></nav></header>
+<main id="top"><section id="journey" aria-label="A Linux kernel patch, from skyline to merge">
+<div class="hero">
+<div class="intro"><div class="chapter" id="overview"><h1>Read <br>between<br><em>commits.</em></h1><p>The history leading to Linux v2.6.12 spans 1,860 commits in this snapshot. Each tower represents one active day. Scroll inside the amber tower to follow one network driver patch.</p></div>
+<div class="chapter" hidden><h2>One day<span>.</span></h2><p>May 13, 2005, in Git committer time. This tower holds <b id="count"></b> commits. One changed the e100 network driver.</p></div>
+<div class="chapter" hidden><h2>Inside the <em>patch.</em></h2><p>Six new device IDs entered the e100 driver’s device table. The entire patch touched one file, <code>drivers/net/e100.c</code>: eight lines added, two removed.</p><a class="cite" id="patchLink">Read the patch ↗</a></div>
+<div class="chapter" hidden><h2>Two parents<span>.</span></h2><p>On May 25, the mainline and network-driver histories met. Trace the amber path backward from the merge: only its second parent already contained the patch.</p><a class="cite" id="mergeLink">Inspect the merge ↗</a></div>
+<nav id="steps" aria-label="Story chapters"><button type="button">City</button><button type="button">Day</button><button type="button">Patch</button><button type="button">Merge</button></nav></div>
+<figure><div class="figure-head"><span><b>◈</b> Linux kernel / v2.6.12</span><button id="motion" type="button">Pause motion</button></div>
+<canvas id="city" aria-label="Scroll-controlled cutaway of an isometric building representing the driver patch’s UTC commit day"></canvas>
+<figcaption><span id="caption">Tower height · commits per active UTC day</span><span id="position">01 / 04</span></figcaption></figure></div>
+<div id="patch" aria-hidden="true"></div></section>
+<section id="uses" aria-label="Use case stories">
+<div class="case-stage">
+<div class="case-heading"><h2>Use cases<span>.</span></h2><label>Explore a role<select id="role"></select></label></div>
+<div class="case-spread"><div class="case-copy"><div id="case-kind"></div><h3 id="case-title"></h3><p id="case-text"></p><div id="case-proof" aria-label="Verify this scene’s artifacts"></div><div id="case-steps" aria-label="Story navigation"><button>1</button><button>2</button><button>3</button></div></div>
+<figure><canvas id="case-canvas" role="img"></canvas><figcaption><span id="case-tool"></span><span id="case-page"></span></figcaption></figure></div>
+</div></section>
+<section id="start" class="section"><div><h2>Run Kaona<span>.</span></h2><p>From a source checkout, build the Rust CLI and start the local evidence server. An MCP client can then read the bundled studies.</p></div><pre><code>cargo build --release --locked --target-dir target
+./target/release/kaona mcp --catalog examples/catalog.json</code></pre></section></main>
+<footer><a class="brand" href="#top">kaona<span>.</span></a><span>Repository forensics · Rust / MCP</span></footer></body></html>

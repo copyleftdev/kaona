@@ -1,0 +1,118 @@
+{
+  "routine": {
+    "commit": "aedda3f6805102c607c0691ccbe371a225bfa7f4",
+    "blobs": [
+      "sha1:01114b8bba18d88bfd7be8a675546a65062d0717",
+      "sha1:b8de5b16a12d061c68545ec1120e4ec19fc98bf4"
+    ],
+    "outcomes": [
+      {
+        "raises_at": null,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "raises_at": 1,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1
+        ]
+      },
+      {
+        "raises_at": 2,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1,
+          2
+        ]
+      },
+      {
+        "raises_at": 3,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "urgent": {
+    "commit": "abd11146e09273fe8f05f4490f0ddcb4153b1829",
+    "blobs": [
+      "sha1:01114b8bba18d88bfd7be8a675546a65062d0717",
+      "sha1:b8de5b16a12d061c68545ec1120e4ec19fc98bf4"
+    ],
+    "outcomes": [
+      {
+        "raises_at": null,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "raises_at": 1,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1
+        ]
+      },
+      {
+        "raises_at": 2,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1,
+          2
+        ]
+      },
+      {
+        "raises_at": 3,
+        "before": [
+          1,
+          2,
+          3
+        ],
+        "after": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

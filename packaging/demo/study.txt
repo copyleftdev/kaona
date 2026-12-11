@@ -1,0 +1,7 @@
+Kaona sample study
+
+This is a one-commit Git repository made for the installation example.
+Ada Example is recorded as author. Sam Example is recorded as committer.
+The commit message includes Sam's Signed-off-by trailer. These roles describe
+what Git recorded. The example uses fictional people and contains no external
+repository data.

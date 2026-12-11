@@ -1,0 +1,119 @@
+{
+  "capture": {
+    "commit": null,
+    "commits": 1439,
+    "coverage": {
+      "eligible": 7947,
+      "examined": 7947,
+      "failed": 0,
+      "scope": "all local refs and HEAD with their reachable Git objects",
+      "skipped": [],
+      "stage": "acquire",
+      "unit": "git_object",
+      "unknown": [
+        "unfetched remote refs, reflogs, unreachable objects and external gitlink targets outside scope"
+      ]
+    },
+    "objects": 7947,
+    "roots": 3,
+    "snapshot": "97633897ae2cc44e3fe01bfcc9e9c0a764544b70ccf33e7d97fb2731eced2558"
+  },
+  "index": {
+    "commits": 1439,
+    "path_changes": 5281,
+    "reused_commits": 0,
+    "snapshot": "97633897ae2cc44e3fe01bfcc9e9c0a764544b70ccf33e7d97fb2731eced2558"
+  },
+  "2009-06-30": {
+    "after": {
+      "byte_range": null,
+      "commit": "sha1:b6ca4dcf81476ede2b63ca86e12d01de57e826f0",
+      "mode": "100755",
+      "object": "sha1:1151d88ccc4b8beb17ecbf6038270cc4f2d41326",
+      "path_hex": "62696e2f62726577",
+      "tree": "sha1:c737b1010447a4ffbd162e6a8cfa5a72af633e83"
+    },
+    "algorithm": "kilo.release-path-transition.v1",
+    "before": {
+      "byte_range": null,
+      "commit": "sha1:107ff021c194023b60592e09e77364c7f3e1f3d9",
+      "mode": "100755",
+      "object": "sha1:adc5e51c150ec6dbb40e03dd83f475c7a0a2e4b8",
+      "path_hex": "62696e2f62726577",
+      "tree": "sha1:64f6eb3ed1b7dee051b7fe6acf9528281ec63669"
+    },
+    "edges_examined_including_roots": 135,
+    "fix": "sha1:b6ca4dcf81476ede2b63ca86e12d01de57e826f0",
+    "fix_parent": "sha1:107ff021c194023b60592e09e77364c7f3e1f3d9",
+    "fix_parent_tree": "sha1:64f6eb3ed1b7dee051b7fe6acf9528281ec63669",
+    "fix_tree": "sha1:c737b1010447a4ffbd162e6a8cfa5a72af633e83",
+    "matching_parent_edges": [],
+    "original_in_history": false,
+    "path_hex": "62696e2f62726577",
+    "ref_target": "sha1:4b587c59431d55a574116f1f0f8ca8dac182489c",
+    "reference": "refs/heads/as-of-2009-06-30",
+    "semantic_equivalence": "unresolved",
+    "snapshot": "97633897ae2cc44e3fe01bfcc9e9c0a764544b70ccf33e7d97fb2731eced2558",
+    "tip": "sha1:4b587c59431d55a574116f1f0f8ca8dac182489c",
+    "tip_matches_fix_path": false,
+    "tip_occurrence": {
+      "byte_range": null,
+      "commit": "sha1:4b587c59431d55a574116f1f0f8ca8dac182489c",
+      "mode": "100755",
+      "object": "sha1:239d0d36b9115748b9ba24c1edf15e221f304f14",
+      "path_hex": "62696e2f62726577",
+      "tree": "sha1:f3cc98542ceb0115051036bc3a6e9ccce59e2fe0"
+    },
+    "tip_tree": "sha1:f3cc98542ceb0115051036bc3a6e9ccce59e2fe0"
+  },
+  "2009-12-31": {
+    "after": {
+      "byte_range": null,
+      "commit": "sha1:b6ca4dcf81476ede2b63ca86e12d01de57e826f0",
+      "mode": "100755",
+      "object": "sha1:1151d88ccc4b8beb17ecbf6038270cc4f2d41326",
+      "path_hex": "62696e2f62726577",
+      "tree": "sha1:c737b1010447a4ffbd162e6a8cfa5a72af633e83"
+    },
+    "algorithm": "kilo.release-path-transition.v1",
+    "before": {
+      "byte_range": null,
+      "commit": "sha1:107ff021c194023b60592e09e77364c7f3e1f3d9",
+      "mode": "100755",
+      "object": "sha1:adc5e51c150ec6dbb40e03dd83f475c7a0a2e4b8",
+      "path_hex": "62696e2f62726577",
+      "tree": "sha1:64f6eb3ed1b7dee051b7fe6acf9528281ec63669"
+    },
+    "edges_examined_including_roots": 1441,
+    "fix": "sha1:b6ca4dcf81476ede2b63ca86e12d01de57e826f0",
+    "fix_parent": "sha1:107ff021c194023b60592e09e77364c7f3e1f3d9",
+    "fix_parent_tree": "sha1:64f6eb3ed1b7dee051b7fe6acf9528281ec63669",
+    "fix_tree": "sha1:c737b1010447a4ffbd162e6a8cfa5a72af633e83",
+    "matching_parent_edges": [
+      {
+        "child": "sha1:b6ca4dcf81476ede2b63ca86e12d01de57e826f0",
+        "parent": "sha1:107ff021c194023b60592e09e77364c7f3e1f3d9",
+        "parent_ordinal": 0,
+        "parent_tree": "sha1:64f6eb3ed1b7dee051b7fe6acf9528281ec63669",
+        "tree": "sha1:c737b1010447a4ffbd162e6a8cfa5a72af633e83"
+      }
+    ],
+    "original_in_history": true,
+    "path_hex": "62696e2f62726577",
+    "ref_target": "sha1:ee7f610914012db6bc8b046f150d5f0ddea7b499",
+    "reference": "refs/heads/as-of-2009-12-31",
+    "semantic_equivalence": "unresolved",
+    "snapshot": "97633897ae2cc44e3fe01bfcc9e9c0a764544b70ccf33e7d97fb2731eced2558",
+    "tip": "sha1:ee7f610914012db6bc8b046f150d5f0ddea7b499",
+    "tip_matches_fix_path": false,
+    "tip_occurrence": {
+      "byte_range": null,
+      "commit": "sha1:ee7f610914012db6bc8b046f150d5f0ddea7b499",
+      "mode": "100755",
+      "object": "sha1:886394574117d4eefa195e1b10fba28d49847aca",
+      "path_hex": "62696e2f62726577",
+      "tree": "sha1:fe3520ef3708c4e1d4c22ad631b10a7b3a60a949"
+    },
+    "tip_tree": "sha1:fe3520ef3708c4e1d4c22ad631b10a7b3a60a949"
+  }
+}

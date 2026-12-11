@@ -1,0 +1,18 @@
+query KiloSample($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    id
+    nameWithOwner
+    defaultBranchRef { name target { oid } }
+    pullRequests(first: 5, orderBy: {field: CREATED_AT, direction: DESC}) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        id number state mergedAt headRefOid baseRefOid mergeCommit { oid }
+        reviews(first: 1) { totalCount nodes { state commit { oid } } }
+        closingIssuesReferences(first: 1) { totalCount nodes { number } }
+      }
+    }
+    issues(first: 1) { totalCount }
+  }
+  rateLimit { cost }
+}

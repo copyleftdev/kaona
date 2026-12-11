@@ -1,0 +1,2839 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kilo:contracts:v1",
+  "$defs": {
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "eligible": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "examined": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "reason",
+              "count"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "stage",
+        "scope",
+        "unit",
+        "eligible",
+        "examined",
+        "skipped",
+        "failed",
+        "unknown"
+      ],
+      "additionalProperties": false
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "build": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "config": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "build",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "root": {
+      "type": "object",
+      "properties": {
+        "name_hex": {
+          "type": "string",
+          "pattern": "^(([0-9a-f]{2})*)$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "source": {
+          "enum": [
+            "ref",
+            "head",
+            "reflog",
+            "unreachable"
+          ]
+        }
+      },
+      "required": [
+        "name_hex",
+        "target",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "inventoryEntry": {
+      "type": "object",
+      "properties": {
+        "oid": {
+          "type": "string",
+          "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "type": {
+          "enum": [
+            "blob",
+            "tree",
+            "commit",
+            "tag"
+          ]
+        },
+        "payload": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "oid",
+        "type",
+        "payload",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "predecessor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "object_format": {
+          "enum": [
+            "sha1",
+            "sha256"
+          ]
+        },
+        "roots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/root"
+          }
+        },
+        "inventory": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "acquisition": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        }
+      },
+      "required": [
+        "repository",
+        "predecessor",
+        "object_format",
+        "roots",
+        "inventory",
+        "acquisition",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inventoryEntry"
+          }
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "acquisition": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "$ref": "#/$defs/tool"
+        },
+        "policy": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "started": {
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$"
+        },
+        "ended": {
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$"
+        },
+        "head_symbolic_hex": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(([0-9a-f]{2})*)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref_records": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "reflog_records": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "oid": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "oid",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "backend",
+        "policy",
+        "started",
+        "ended",
+        "head_symbolic_hex",
+        "ref_records",
+        "reflog_records",
+        "boundaries"
+      ],
+      "additionalProperties": false
+    },
+    "occurrence": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "path_hex": {
+          "type": "string",
+          "pattern": "^(([0-9a-f]{2})*)$"
+        },
+        "mode": {
+          "type": "string",
+          "pattern": "^(040000|100[0-7]{3}|120000|160000)$"
+        },
+        "object": {
+          "type": "string",
+          "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "byte_range": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "commit",
+        "tree",
+        "path_hex",
+        "mode",
+        "object",
+        "byte_range"
+      ],
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "child": {
+          "type": "string",
+          "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "child_tree": {
+          "type": "string",
+          "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_tree": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_ordinal": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "child",
+        "child_tree",
+        "parent",
+        "parent_tree",
+        "parent_ordinal"
+      ],
+      "additionalProperties": false
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^(-?(0|[1-9][0-9]*)(\\.[0-9]+)?)$"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "fact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "tree_entry"
+            },
+            "entry": {
+              "$ref": "#/$defs/occurrence"
+            }
+          },
+          "required": [
+            "kind",
+            "entry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "path_delta"
+            },
+            "edge": {
+              "$ref": "#/$defs/edge"
+            },
+            "before": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/occurrence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "after": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/occurrence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "edge",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "measurement"
+            },
+            "metrics": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/metric"
+              }
+            },
+            "population": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            }
+          },
+          "required": [
+            "kind",
+            "metrics",
+            "population"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "relation"
+            },
+            "predicate": {
+              "type": "string"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64})$"
+              }
+            },
+            "method": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "predicate",
+            "subjects",
+            "method"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "classification"
+            },
+            "label": {
+              "type": "string"
+            },
+            "basis": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64})$"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "label",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "gap"
+            },
+            "question": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "question",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "state": {
+          "enum": [
+            "observed",
+            "derived",
+            "inferred",
+            "unresolved"
+          ]
+        },
+        "fact": {
+          "$ref": "#/$defs/fact"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "tool": {
+          "$ref": "#/$defs/tool"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "output": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "snapshot",
+        "state",
+        "fact",
+        "objects",
+        "dependencies",
+        "tool",
+        "inputs",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "reproduction": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "$ref": "#/$defs/tool"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "transcripts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        }
+      },
+      "required": [
+        "tool",
+        "inputs",
+        "seed",
+        "expected",
+        "transcripts"
+      ],
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "category": {
+          "type": "string"
+        },
+        "hypothesis": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "contradictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "challenges": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "confidence": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "unknown",
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "basis": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "level",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "verdict": {
+          "enum": [
+            "accepted",
+            "qualified",
+            "rejected",
+            "unresolved"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        },
+        "reproduction": {
+          "$ref": "#/$defs/reproduction"
+        }
+      },
+      "required": [
+        "case_id",
+        "previous",
+        "investigation",
+        "category",
+        "hypothesis",
+        "scope",
+        "support",
+        "contradictions",
+        "challenges",
+        "severity",
+        "confidence",
+        "verdict",
+        "rationale",
+        "coverage",
+        "reproduction"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "cpu_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "read_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "output_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inference_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "child_tasks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "cpu_ms",
+        "read_bytes",
+        "output_bytes",
+        "inference_calls",
+        "child_tasks"
+      ],
+      "additionalProperties": false
+    },
+    "investigation": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "supplements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "policy": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "root_budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "snapshot",
+        "supplements",
+        "policy",
+        "tools",
+        "root_budget",
+        "max_depth"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+          }
+        },
+        "path_prefixes_hex": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(([0-9a-f]{2})*)$"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        }
+      },
+      "required": [
+        "roots",
+        "path_prefixes_hex",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "division": {
+          "type": "string"
+        },
+        "hypothesis": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "instruments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$"
+        },
+        "completion_rule": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "investigation",
+        "parent",
+        "division",
+        "hypothesis",
+        "scope",
+        "instruments",
+        "budget",
+        "depth",
+        "deadline",
+        "completion_rule",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "challenge": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "hypothesis": {
+          "type": "string"
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "alternative": {
+          "type": "string"
+        },
+        "counterevidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "outcome": {
+          "enum": [
+            "survives",
+            "narrowed",
+            "disproved",
+            "inconclusive"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "task",
+        "hypothesis",
+        "support",
+        "alternative",
+        "counterevidence",
+        "outcome",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "transcript": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "parameters": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "request": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "response": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "task",
+        "provider",
+        "model",
+        "template",
+        "parameters",
+        "request",
+        "response"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "usage": {
+          "$ref": "#/$defs/budget"
+        }
+      },
+      "required": [
+        "task",
+        "evidence",
+        "proposals",
+        "artifacts",
+        "coverage",
+        "status",
+        "usage"
+      ],
+      "additionalProperties": false
+    },
+    "proposal": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "hypothesis": {
+          "type": "string"
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "contradictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "case_id",
+        "hypothesis",
+        "support",
+        "contradictions",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "enum": [
+            "acquirer",
+            "indexer",
+            "instrument",
+            "scheduler",
+            "challenger",
+            "adjudicator",
+            "narrator",
+            "sealer"
+          ]
+        },
+        "action": {
+          "enum": [
+            "stage",
+            "task",
+            "result",
+            "evidence",
+            "challenge",
+            "verdict",
+            "report",
+            "seal"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "investigation",
+        "sequence",
+        "previous",
+        "role",
+        "action",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "finding": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64})$"
+              },
+              "state": {
+                "enum": [
+                  "observed",
+                  "derived",
+                  "inferred",
+                  "unresolved"
+                ]
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^([0-9a-f]{64})$"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "finding",
+              "state",
+              "citations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        }
+      },
+      "required": [
+        "investigation",
+        "title",
+        "claims",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "replay": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "report": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "graph": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "seal": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "recipes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reproduction"
+          }
+        },
+        "expected_findings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        }
+      },
+      "required": [
+        "snapshot",
+        "investigation",
+        "head",
+        "report",
+        "graph",
+        "seal",
+        "tools",
+        "recipes",
+        "expected_findings"
+      ],
+      "additionalProperties": false
+    },
+    "member": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "domain",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "bundle": {
+      "type": "object",
+      "properties": {
+        "replay": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          }
+        }
+      },
+      "required": [
+        "replay",
+        "members"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid",
+            "unsupported",
+            "missing",
+            "integrity",
+            "denied",
+            "budget",
+            "deadline",
+            "cancelled",
+            "conflict",
+            "worker_failed",
+            "busy"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "detail",
+        "retryable",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "message": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "hello"
+            },
+            "versions": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "max_frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "versions",
+            "max_frame"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ready"
+            },
+            "version": {
+              "const": 1
+            },
+            "max_frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tool"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "max_frame",
+            "tools"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "run"
+            },
+            "task": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            },
+            "tool": {
+              "$ref": "#/$defs/tool"
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64})$"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "task",
+            "tool",
+            "inputs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "accepted"
+            },
+            "task": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            }
+          },
+          "required": [
+            "kind",
+            "task"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "cancel"
+            },
+            "task": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            }
+          },
+          "required": [
+            "kind",
+            "task"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "result"
+            },
+            "result": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{64})$"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "error"
+            },
+            "error": {
+              "$ref": "#/$defs/error"
+            }
+          },
+          "required": [
+            "kind",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "wire": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^([a-zA-Z0-9_-]{1,96})$"
+        },
+        "message": {
+          "$ref": "#/$defs/message"
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "authorized_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allow_remote_inference": {
+          "type": "boolean"
+        },
+        "include_reflogs": {
+          "type": "boolean"
+        },
+        "include_unreachable": {
+          "type": "boolean"
+        },
+        "object_limit_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "worker_limit_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "worker_timeout_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "authorized_sources",
+        "allow_remote_inference",
+        "include_reflogs",
+        "include_unreachable",
+        "object_limit_bytes",
+        "worker_limit_bytes",
+        "worker_timeout_ms"
+      ],
+      "additionalProperties": false
+    },
+    "completion": {
+      "type": "object",
+      "properties": {
+        "required_domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "minimum_results": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "allow_partial": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "required_domains",
+        "minimum_results",
+        "allow_partial"
+      ],
+      "additionalProperties": false
+    },
+    "population": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "selection": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "scope",
+        "members",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "category": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "investigation",
+        "category",
+        "question",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "computation": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "$ref": "#/$defs/tool"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "tool",
+        "operation",
+        "inputs",
+        "context",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64})$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64})$"
+              },
+              "relation": {
+                "enum": [
+                  "derives",
+                  "supports",
+                  "contradicts",
+                  "supersedes",
+                  "cites",
+                  "challenges"
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "relation"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "investigation",
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "command": {
+          "enum": [
+            "timeline",
+            "concerns",
+            "trace",
+            "compare",
+            "reconstruct",
+            "ask",
+            "challenge",
+            "replay",
+            "story"
+          ]
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "investigation",
+        "command",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "ambiguous",
+            "failed"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/error"
+          }
+        }
+      },
+      "required": [
+        "query",
+        "records",
+        "coverage",
+        "status",
+        "errors"
+      ],
+      "additionalProperties": false
+    },
+    "seal": {
+      "type": "object",
+      "properties": {
+        "investigation": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "investigation",
+        "head",
+        "sequence"
+      ],
+      "additionalProperties": false
+    },
+    "instrumentOutput": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "$ref": "#/$defs/tool"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64})$"
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/fact"
+                }
+              },
+              "status": {
+                "enum": [
+                  "examined",
+                  "skipped",
+                  "failed"
+                ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "input",
+              "facts",
+              "status",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        }
+      },
+      "required": [
+        "tool",
+        "operation",
+        "items",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "githubPage": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "repository_node": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "variables": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "response": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "started": {
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$"
+        },
+        "ended": {
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$"
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "selected": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "has_next": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "selected",
+              "total",
+              "has_next",
+              "cursor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "host",
+        "repository_node",
+        "query",
+        "variables",
+        "response",
+        "started",
+        "ended",
+        "cost",
+        "connections",
+        "errors"
+      ],
+      "additionalProperties": false
+    },
+    "githubJoin": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "node": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "oid": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "missing",
+            "null",
+            "ambiguous"
+          ]
+        },
+        "local_object": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "snapshot",
+        "page",
+        "node",
+        "field",
+        "oid",
+        "status",
+        "local_object"
+      ],
+      "additionalProperties": false
+    },
+    "supplement": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})$"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "joins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{64})$"
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          }
+        }
+      },
+      "required": [
+        "snapshot",
+        "pages",
+        "joins",
+        "coverage"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "inventory"
+        },
+        "body": {
+          "$ref": "#/$defs/inventory"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "acquisition"
+        },
+        "body": {
+          "$ref": "#/$defs/acquisition"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "snapshot"
+        },
+        "body": {
+          "$ref": "#/$defs/snapshot"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "scope"
+        },
+        "body": {
+          "$ref": "#/$defs/scope"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "investigation"
+        },
+        "body": {
+          "$ref": "#/$defs/investigation"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "task"
+        },
+        "body": {
+          "$ref": "#/$defs/task"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "evidence"
+        },
+        "body": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "proposal"
+        },
+        "body": {
+          "$ref": "#/$defs/proposal"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "result"
+        },
+        "body": {
+          "$ref": "#/$defs/result"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "finding"
+        },
+        "body": {
+          "$ref": "#/$defs/finding"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "challenge"
+        },
+        "body": {
+          "$ref": "#/$defs/challenge"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "transcript"
+        },
+        "body": {
+          "$ref": "#/$defs/transcript"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "event"
+        },
+        "body": {
+          "$ref": "#/$defs/event"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "report"
+        },
+        "body": {
+          "$ref": "#/$defs/report"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "replay"
+        },
+        "body": {
+          "$ref": "#/$defs/replay"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "bundle"
+        },
+        "body": {
+          "$ref": "#/$defs/bundle"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "policy"
+        },
+        "body": {
+          "$ref": "#/$defs/policy"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "completion"
+        },
+        "body": {
+          "$ref": "#/$defs/completion"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "population"
+        },
+        "body": {
+          "$ref": "#/$defs/population"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "case"
+        },
+        "body": {
+          "$ref": "#/$defs/case"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "computation"
+        },
+        "body": {
+          "$ref": "#/$defs/computation"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "graph"
+        },
+        "body": {
+          "$ref": "#/$defs/graph"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "query"
+        },
+        "body": {
+          "$ref": "#/$defs/query"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "answer"
+        },
+        "body": {
+          "$ref": "#/$defs/answer"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "seal"
+        },
+        "body": {
+          "$ref": "#/$defs/seal"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "instrumentOutput"
+        },
+        "body": {
+          "$ref": "#/$defs/instrumentOutput"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "githubPage"
+        },
+        "body": {
+          "$ref": "#/$defs/githubPage"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "githubJoin"
+        },
+        "body": {
+          "$ref": "#/$defs/githubJoin"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "domain": {
+          "const": "supplement"
+        },
+        "body": {
+          "$ref": "#/$defs/supplement"
+        }
+      },
+      "required": [
+        "version",
+        "domain",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "$ref": "#/$defs/wire"
+    }
+  ]
+}

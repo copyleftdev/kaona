@@ -1,0 +1,136 @@
+{
+  "head": "0d8f539ba6861731a7cfe6b3a8665b10cde66a5d",
+  "capture": {
+    "commit": null,
+    "commits": 4716,
+    "coverage": {
+      "eligible": 33717,
+      "examined": 33717,
+      "failed": 0,
+      "scope": "all local refs and HEAD with their reachable Git objects",
+      "skipped": [],
+      "stage": "acquire",
+      "unit": "git_object",
+      "unknown": [
+        "unfetched remote refs, reflogs, unreachable objects and external gitlink targets outside scope"
+      ]
+    },
+    "objects": 33717,
+    "roots": 566,
+    "snapshot": "4b9245aafc4bc825990acf61dcc79d06a59e0672d4d55a6e59c8f09de35a5025"
+  },
+  "index": {
+    "commits": 4716,
+    "path_changes": 80537,
+    "reused_commits": 0,
+    "snapshot": "4b9245aafc4bc825990acf61dcc79d06a59e0672d4d55a6e59c8f09de35a5025"
+  },
+  "pull_request": {
+    "number": 1595,
+    "state": "closed",
+    "merged_at": "2025-07-09T07:38:49Z",
+    "merge_commit_sha": "725c6f9327f8157f80a387a1e729306936808f9d",
+    "title": "Restructure project to align with standard Go layout",
+    "html_url": "https://github.com/danielmiessler/Fabric/pull/1595"
+  },
+  "path_checks": {
+    "patterns": {
+      "commits": 4716,
+      "parent_edges": 5741,
+      "path_changes": 1216,
+      "facts_sha256": "0ea0b0b59cbbc19cdc515ed64a6f8e535684416e87eb2d0fa1d1c1ce3e85768d"
+    },
+    "data/patterns": {
+      "commits": 4716,
+      "parent_edges": 5741,
+      "path_changes": 180,
+      "facts_sha256": "304ccc21088642f0f68547ed48cc000382370ed9c2490c12a13fe523caaf84cf"
+    },
+    "docs/swagger.json": {
+      "commits": 4716,
+      "parent_edges": 5741,
+      "path_changes": 33,
+      "facts_sha256": "36421f5c8966c3812268d7b4f4d956ee8caf64f6b5623a7b3be596f23c450237"
+    }
+  },
+  "release_traces": [
+    {
+      "after": {
+        "byte_range": null,
+        "commit": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+        "mode": "100644",
+        "object": "sha1:d456114f02f1c97be7a8b98bcfcf71b461594f27",
+        "path_hex": "646f63732f737761676765722e6a736f6e",
+        "tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8"
+      },
+      "algorithm": "kilo.release-path-transition.v1",
+      "before": null,
+      "edges_examined_including_roots": 3833,
+      "fix": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+      "fix_parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+      "fix_parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+      "fix_tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8",
+      "matching_parent_edges": [],
+      "original_in_history": false,
+      "path_hex": "646f63732f737761676765722e6a736f6e",
+      "ref_target": "sha1:833b09081ef6b4dac2d5c50844820d9aa203d402",
+      "reference": "refs/tags/v1.4.349",
+      "semantic_equivalence": "unresolved",
+      "snapshot": "4b9245aafc4bc825990acf61dcc79d06a59e0672d4d55a6e59c8f09de35a5025",
+      "tip": "sha1:833b09081ef6b4dac2d5c50844820d9aa203d402",
+      "tip_matches_fix_path": false,
+      "tip_occurrence": null,
+      "tip_tree": "sha1:96941f381a7df35e56644ee5e3a959d83d97069f"
+    },
+    {
+      "after": {
+        "byte_range": null,
+        "commit": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+        "mode": "100644",
+        "object": "sha1:d456114f02f1c97be7a8b98bcfcf71b461594f27",
+        "path_hex": "646f63732f737761676765722e6a736f6e",
+        "tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8"
+      },
+      "algorithm": "kilo.release-path-transition.v1",
+      "before": null,
+      "edges_examined_including_roots": 3842,
+      "fix": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+      "fix_parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+      "fix_parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+      "fix_tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8",
+      "matching_parent_edges": [
+        {
+          "child": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+          "parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+          "parent_ordinal": 0,
+          "parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+          "tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8"
+        },
+        {
+          "child": "sha1:edaf1a0110febb4cff3d44ca34a9d43d32eb36a4",
+          "parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+          "parent_ordinal": 0,
+          "parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+          "tree": "sha1:f338f9f52f43a5373f6cd219a34e370b255beb5d"
+        }
+      ],
+      "original_in_history": true,
+      "path_hex": "646f63732f737761676765722e6a736f6e",
+      "ref_target": "sha1:8a2d5f82f10f8a51ac8e2eff3b15719f44104a95",
+      "reference": "refs/tags/v1.4.350",
+      "semantic_equivalence": "unresolved",
+      "snapshot": "4b9245aafc4bc825990acf61dcc79d06a59e0672d4d55a6e59c8f09de35a5025",
+      "tip": "sha1:8a2d5f82f10f8a51ac8e2eff3b15719f44104a95",
+      "tip_matches_fix_path": true,
+      "tip_occurrence": {
+        "byte_range": null,
+        "commit": "sha1:8a2d5f82f10f8a51ac8e2eff3b15719f44104a95",
+        "mode": "100644",
+        "object": "sha1:d456114f02f1c97be7a8b98bcfcf71b461594f27",
+        "path_hex": "646f63732f737761676765722e6a736f6e",
+        "tree": "sha1:731a36cc307a64d1db1197068dcbd7d02e570dd6"
+      },
+      "tip_tree": "sha1:731a36cc307a64d1db1197068dcbd7d02e570dd6"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "pr": 1517,
+    "evidence": {
+      "observation": "ddbaf2a785e3db74a2ff1ee9107b9514dd76bdded7c4a18de1ca074e80b528a2",
+      "pointer": "/data/repository/p1517",
+      "raw": "318261dc453cc0165cfd0670b1b5cbea9f6e1f2668e53e6f5e91691c772600b5"
+    },
+    "request": {
+      "model": "jev-latest",
+      "state": "{\"commit\": \"96070f6f39578122cc42d8e69e510c33f9e5051c\", \"scope\": \"GitHub check suites returned for the merge commit\", \"checkSuites\": {\"nodes\": [], \"pageInfo\": {\"hasNextPage\": false}, \"totalCount\": 0}}",
+      "questions": {
+        "merge": {
+          "type": "choice",
+          "instructions": "What outcome does the evidence establish for Go Build on the merge commit?",
+          "criteria": {
+            "success": "An identified successful Go Build workflow run appears for the requested revision.",
+            "failure": "An identified failed Go Build workflow run appears for the requested revision.",
+            "unresolved": "Evidence for that workflow and revision is absent or inconclusive."
+          }
+        },
+        "before": {
+          "type": "choice",
+          "instructions": "What outcome does the evidence establish for Go Build on the pull request head before merge?",
+          "criteria": {
+            "success": "An identified successful Go Build workflow run appears for the requested revision.",
+            "failure": "An identified failed Go Build workflow run appears for the requested revision.",
+            "unresolved": "Evidence for that workflow and revision is absent or inconclusive."
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "merge": {
+          "type": "choice",
+          "choice": "unresolved",
+          "confidence": 1.0,
+          "probabilities": {
+            "success": 0.0,
+            "failure": 0.0,
+            "unresolved": 1.0
+          }
+        },
+        "before": {
+          "type": "choice",
+          "choice": "unresolved",
+          "confidence": 1.0,
+          "probabilities": {
+            "success": 0.0,
+            "failure": 0.0,
+            "unresolved": 1.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 565,
+        "output_tokens": 85
+      }
+    }
+  },
+  {
+    "pr": 2353,
+    "evidence": {
+      "observation": "ddbaf2a785e3db74a2ff1ee9107b9514dd76bdded7c4a18de1ca074e80b528a2",
+      "pointer": "/data/repository/p2353",
+      "raw": "318261dc453cc0165cfd0670b1b5cbea9f6e1f2668e53e6f5e91691c772600b5"
+    },
+    "request": {
+      "model": "jev-latest",
+      "state": "{\"commit\": \"02864bed296859c6e37447ac28adc45cdec1140b\", \"scope\": \"GitHub check suites returned for the merge commit\", \"checkSuites\": {\"nodes\": [{\"app\": {\"slug\": \"netlify\"}, \"conclusion\": null, \"status\": \"QUEUED\", \"workflowRun\": null}, {\"app\": {\"slug\": \"cursor\"}, \"conclusion\": null, \"status\": \"QUEUED\", \"workflowRun\": null}, {\"app\": {\"slug\": \"claude\"}, \"conclusion\": null, \"status\": \"QUEUED\", \"workflowRun\": null}, {\"app\": {\"slug\": \"github-actions\"}, \"conclusion\": \"SUCCESS\", \"status\": \"COMPLETED\", \"workflowRun\": {\"runNumber\": 2276, \"url\": \"https://github.com/danielmiessler/Fabric/actions/runs/45078363957\", \"workflow\": {\"name\": \"CodeQL\"}}}, {\"app\": {\"slug\": \"github-actions\"}, \"conclusion\": \"SUCCESS\", \"status\": \"COMPLETED\", \"workflowRun\": {\"runNumber\": 2781, \"url\": \"https://github.com/danielmiessler/Fabric/actions/runs/45078364179\", \"workflow\": {\"name\": \"Go Build\"}}}, {\"app\": {\"slug\": \"github-actions\"}, \"conclusion\": \"SUCCESS\", \"status\": \"COMPLETED\", \"workflowRun\": {\"runNumber\": 568, \"url\": \"https://github.com/danielmiessler/Fabric/actions/runs/45078364202\", \"workflow\": {\"name\": \"Update Version File and Create Tag\"}}}], \"pageInfo\": {\"hasNextPage\": false}, \"totalCount\": 6}}",
+      "questions": {
+        "merge": {
+          "type": "choice",
+          "instructions": "What outcome does the evidence establish for Go Build on the merge commit?",
+          "criteria": {
+            "success": "An identified successful Go Build workflow run appears for the requested revision.",
+            "failure": "An identified failed Go Build workflow run appears for the requested revision.",
+            "unresolved": "Evidence for that workflow and revision is absent or inconclusive."
+          }
+        },
+        "before": {
+          "type": "choice",
+          "instructions": "What outcome does the evidence establish for Go Build on the pull request head before merge?",
+          "criteria": {
+            "success": "An identified successful Go Build workflow run appears for the requested revision.",
+            "failure": "An identified failed Go Build workflow run appears for the requested revision.",
+            "unresolved": "Evidence for that workflow and revision is absent or inconclusive."
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "merge": {
+          "type": "choice",
+          "choice": "success",
+          "confidence": 1.0,
+          "probabilities": {
+            "success": 1.0,
+            "failure": 0.0,
+            "unresolved": 0.0
+          }
+        },
+        "before": {
+          "type": "choice",
+          "choice": "success",
+          "confidence": 0.66,
+          "probabilities": {
+            "success": 0.77,
+            "failure": 0.0,
+            "unresolved": 0.23
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 914,
+        "output_tokens": 79
+      }
+    }
+  }
+]

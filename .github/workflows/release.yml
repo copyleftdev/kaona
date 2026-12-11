@@ -1,0 +1,65 @@
+name: Build MCP release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, platform: linux}
+          - {runner: macos-15, platform: darwin}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked && cargo build --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.platform }}
+          path: target/release/kaona
+  pack:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'bin-*', path: binaries}
+      - run: python3 tools/package_mcp.py --linux binaries/bin-linux/kaona --darwin binaries/bin-darwin/kaona
+      - uses: actions/upload-artifact@v4
+        with: {name: desktop-bundle, path: dist/}
+  verify:
+    needs: pack
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: desktop-bundle, path: dist}
+      - run: python3 tools/check_bundle.py dist/*.mcpb
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: desktop-bundle, path: dist}
+      - name: Publish verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test -f LICENSE
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['package']['version'])")
+          test "$GITHUB_REF_NAME" = "v$version"
+          cd dist
+          sha256sum -c SHA256SUMS
+          python3 ../tools/registry_manifest.py "$GITHUB_REPOSITORY" ./*.mcpb > server.json
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ./*.mcpb SHA256SUMS server.json

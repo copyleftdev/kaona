@@ -1,0 +1,48 @@
+{
+  "model": "jev-1.14.0",
+  "transcript_sha256": {
+    "jev-request.json": "3c4b7bb9a6746ea539434ddecb78298403a3544cc502924b6b4bf88ea5403894",
+    "jev-response.json": "d2445021b4933f08855a96e4c35e389ecaf3a64d1157f7ff21e2edf2782603d1"
+  },
+  "choices": {
+    "a_tone": "concern",
+    "a_action": "add_test",
+    "b_tone": "none",
+    "c_tone": "appreciation"
+  },
+  "cases": {
+    "added": {
+      "assertion_present": [
+        false,
+        true,
+        true
+      ],
+      "verdict": "appeared_after_review_and_landed",
+      "review_commit": "7b407837b87f59e6ca4cc7cb4c3bbe62ce11c5c7",
+      "revised_commit": "edcf0cde459d08ee2a07b05cb4014a2d76f33a9d",
+      "merge_commit": "a5117b6a609b14e4cbc3c971ee4824f9696eb4a8"
+    },
+    "preexisting": {
+      "assertion_present": [
+        true,
+        true,
+        true
+      ],
+      "verdict": "pre_existing_at_review",
+      "review_commit": "597ddb72dcf19e5b68180233799c1dab3cae2c63",
+      "revised_commit": "11ae35867e35af3fdab2541c0476c5c591b8d675",
+      "merge_commit": "0872130b4fa99d0d274fce043fa6a01305eb7a45"
+    },
+    "dropped": {
+      "assertion_present": [
+        false,
+        true,
+        false
+      ],
+      "verdict": "added_then_removed_at_integration",
+      "review_commit": "7b407837b87f59e6ca4cc7cb4c3bbe62ce11c5c7",
+      "revised_commit": "edcf0cde459d08ee2a07b05cb4014a2d76f33a9d",
+      "merge_commit": "0ba36497c91afbfcd364dfd3b38fe5b4fa03c0e0"
+    }
+  }
+}

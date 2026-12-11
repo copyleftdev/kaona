@@ -1,0 +1,404 @@
+[
+  {
+    "utc": "2026-12-10T05:53:03.420987+00:00",
+    "source": "https://github.com/pallets/flask/pull/6095#discussion_r3578161016",
+    "request": {
+      "model": "jev-latest",
+      "state": "actualy keep this fixture and use \r\n\r\nwith pytest.MonkeyPatch.context() as mp:\r\n   ...\r\n   yield ....",
+      "questions": {
+        "tone": {
+          "type": "choice",
+          "instructions": "Identify only tone explicitly expressed by the speaker in the supplied excerpt. Technical descriptions alone carry no explicit affect.",
+          "criteria": {
+            "concern": "expresses worry",
+            "uncertainty": "explicit doubt or uncertainty",
+            "approval": "explicit praise, thanks or endorsement",
+            "frustration": "explicit frustration",
+            "none": "no explicit affect",
+            "unclear": "ambiguous or mixed"
+          }
+        },
+        "action": {
+          "type": "choice",
+          "instructions": "Identify the primary communicative function of the excerpt.",
+          "criteria": {
+            "request_edit": "asks for an implementation or test change",
+            "explain": "explains behavior or rationale",
+            "report_diagnostic": "reports a diagnostic or observed problem",
+            "none": "no technical request, explanation or diagnostic",
+            "unclear": "ambiguous or mixed"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "tone": {
+          "type": "choice",
+          "choice": "none",
+          "confidence": 0.84,
+          "probabilities": {
+            "concern": 0.0,
+            "uncertainty": 0.0,
+            "approval": 0.06,
+            "frustration": 0.05,
+            "none": 0.87,
+            "unclear": 0.02
+          }
+        },
+        "action": {
+          "type": "choice",
+          "choice": "request_edit",
+          "confidence": 1.0,
+          "probabilities": {
+            "request_edit": 1.0,
+            "explain": 0.0,
+            "report_diagnostic": 0.0,
+            "none": 0.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 544,
+        "output_tokens": 121
+      }
+    }
+  },
+  {
+    "utc": "2026-12-10T05:53:03.556550+00:00",
+    "source": "https://github.com/pallets/flask/pull/6095#discussion_r3578257350",
+    "request": {
+      "model": "jev-latest",
+      "state": "Good idea!",
+      "questions": {
+        "tone": {
+          "type": "choice",
+          "instructions": "Identify only tone explicitly expressed by the speaker in the supplied excerpt. Technical descriptions alone carry no explicit affect.",
+          "criteria": {
+            "concern": "expresses worry",
+            "uncertainty": "explicit doubt or uncertainty",
+            "approval": "explicit praise, thanks or endorsement",
+            "frustration": "explicit frustration",
+            "none": "no explicit affect",
+            "unclear": "ambiguous or mixed"
+          }
+        },
+        "action": {
+          "type": "choice",
+          "instructions": "Identify the primary communicative function of the excerpt.",
+          "criteria": {
+            "request_edit": "asks for an implementation or test change",
+            "explain": "explains behavior or rationale",
+            "report_diagnostic": "reports a diagnostic or observed problem",
+            "none": "no technical request, explanation or diagnostic",
+            "unclear": "ambiguous or mixed"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "tone": {
+          "type": "choice",
+          "choice": "approval",
+          "confidence": 1.0,
+          "probabilities": {
+            "concern": 0.0,
+            "uncertainty": 0.0,
+            "approval": 1.0,
+            "frustration": 0.0,
+            "none": 0.0,
+            "unclear": 0.0
+          }
+        },
+        "action": {
+          "type": "choice",
+          "choice": "none",
+          "confidence": 1.0,
+          "probabilities": {
+            "request_edit": 0.0,
+            "explain": 0.0,
+            "report_diagnostic": 0.0,
+            "none": 1.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 519,
+        "output_tokens": 120
+      }
+    }
+  },
+  {
+    "utc": "2026-12-10T05:53:03.671495+00:00",
+    "source": "https://github.com/pallets/flask/pull/6096#discussion_r3580384102",
+    "request": {
+      "model": "jev-latest",
+      "state": "`sn_port` changed to int/none, that's the reason for this change",
+      "questions": {
+        "tone": {
+          "type": "choice",
+          "instructions": "Identify only tone explicitly expressed by the speaker in the supplied excerpt. Technical descriptions alone carry no explicit affect.",
+          "criteria": {
+            "concern": "expresses worry",
+            "uncertainty": "explicit doubt or uncertainty",
+            "approval": "explicit praise, thanks or endorsement",
+            "frustration": "explicit frustration",
+            "none": "no explicit affect",
+            "unclear": "ambiguous or mixed"
+          }
+        },
+        "action": {
+          "type": "choice",
+          "instructions": "Identify the primary communicative function of the excerpt.",
+          "criteria": {
+            "request_edit": "asks for an implementation or test change",
+            "explain": "explains behavior or rationale",
+            "report_diagnostic": "reports a diagnostic or observed problem",
+            "none": "no technical request, explanation or diagnostic",
+            "unclear": "ambiguous or mixed"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "tone": {
+          "type": "choice",
+          "choice": "none",
+          "confidence": 1.0,
+          "probabilities": {
+            "concern": 0.0,
+            "uncertainty": 0.0,
+            "approval": 0.0,
+            "frustration": 0.0,
+            "none": 1.0,
+            "unclear": 0.0
+          }
+        },
+        "action": {
+          "type": "choice",
+          "choice": "explain",
+          "confidence": 1.0,
+          "probabilities": {
+            "request_edit": 0.0,
+            "explain": 1.0,
+            "report_diagnostic": 0.0,
+            "none": 0.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 533,
+        "output_tokens": 121
+      }
+    }
+  },
+  {
+    "utc": "2026-12-10T05:53:03.771817+00:00",
+    "source": "https://github.com/pallets/flask/pull/6096#discussion_r3580389718",
+    "request": {
+      "model": "jev-latest",
+      "state": "Mypy: Redundant cast to \"str\"",
+      "questions": {
+        "tone": {
+          "type": "choice",
+          "instructions": "Identify only tone explicitly expressed by the speaker in the supplied excerpt. Technical descriptions alone carry no explicit affect.",
+          "criteria": {
+            "concern": "expresses worry",
+            "uncertainty": "explicit doubt or uncertainty",
+            "approval": "explicit praise, thanks or endorsement",
+            "frustration": "explicit frustration",
+            "none": "no explicit affect",
+            "unclear": "ambiguous or mixed"
+          }
+        },
+        "action": {
+          "type": "choice",
+          "instructions": "Identify the primary communicative function of the excerpt.",
+          "criteria": {
+            "request_edit": "asks for an implementation or test change",
+            "explain": "explains behavior or rationale",
+            "report_diagnostic": "reports a diagnostic or observed problem",
+            "none": "no technical request, explanation or diagnostic",
+            "unclear": "ambiguous or mixed"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "tone": {
+          "type": "choice",
+          "choice": "none",
+          "confidence": 1.0,
+          "probabilities": {
+            "concern": 0.0,
+            "uncertainty": 0.0,
+            "approval": 0.0,
+            "frustration": 0.0,
+            "none": 1.0,
+            "unclear": 0.0
+          }
+        },
+        "action": {
+          "type": "choice",
+          "choice": "report_diagnostic",
+          "confidence": 1.0,
+          "probabilities": {
+            "request_edit": 0.0,
+            "explain": 0.0,
+            "report_diagnostic": 1.0,
+            "none": 0.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 526,
+        "output_tokens": 123
+      }
+    }
+  },
+  {
+    "utc": "2026-12-10T05:53:04.014496+00:00",
+    "source": "https://github.com/pallets/flask/pull/6096#discussion_r3580425176",
+    "request": {
+      "model": "jev-latest",
+      "state": "That's the part I was unsure about. \r\nHostname can be `None`, so I used the behavior from the werkzeug change you mentioned:\r\n\r\n`hostname = url.hostname or \"localhost\"`",
+      "questions": {
+        "tone": {
+          "type": "choice",
+          "instructions": "Identify only tone explicitly expressed by the speaker in the supplied excerpt. Technical descriptions alone carry no explicit affect.",
+          "criteria": {
+            "concern": "expresses worry",
+            "uncertainty": "explicit doubt or uncertainty",
+            "approval": "explicit praise, thanks or endorsement",
+            "frustration": "explicit frustration",
+            "none": "no explicit affect",
+            "unclear": "ambiguous or mixed"
+          }
+        },
+        "action": {
+          "type": "choice",
+          "instructions": "Identify the primary communicative function of the excerpt.",
+          "criteria": {
+            "request_edit": "asks for an implementation or test change",
+            "explain": "explains behavior or rationale",
+            "report_diagnostic": "reports a diagnostic or observed problem",
+            "none": "no technical request, explanation or diagnostic",
+            "unclear": "ambiguous or mixed"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "tone": {
+          "type": "choice",
+          "choice": "uncertainty",
+          "confidence": 0.99,
+          "probabilities": {
+            "concern": 0.0,
+            "uncertainty": 0.99,
+            "approval": 0.0,
+            "frustration": 0.0,
+            "none": 0.01,
+            "unclear": 0.0
+          }
+        },
+        "action": {
+          "type": "choice",
+          "choice": "explain",
+          "confidence": 1.0,
+          "probabilities": {
+            "request_edit": 0.0,
+            "explain": 1.0,
+            "report_diagnostic": 0.0,
+            "none": 0.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 558,
+        "output_tokens": 123
+      }
+    }
+  },
+  {
+    "utc": "2026-12-10T05:53:04.117559+00:00",
+    "source": "https://github.com/pallets/flask/blob/548994ea0c61465574cbfdd636a894a692f54b94/tests/conftest.py#L71-L72",
+    "request": {
+      "model": "jev-latest",
+      "state": "    # make sure we're not leaking a request context since we are\n    # testing flask internally in debug mode in a few cases",
+      "questions": {
+        "tone": {
+          "type": "choice",
+          "instructions": "Identify only tone explicitly expressed by the speaker in the supplied excerpt. Technical descriptions alone carry no explicit affect.",
+          "criteria": {
+            "concern": "expresses worry",
+            "uncertainty": "explicit doubt or uncertainty",
+            "approval": "explicit praise, thanks or endorsement",
+            "frustration": "explicit frustration",
+            "none": "no explicit affect",
+            "unclear": "ambiguous or mixed"
+          }
+        },
+        "action": {
+          "type": "choice",
+          "instructions": "Identify the primary communicative function of the excerpt.",
+          "criteria": {
+            "request_edit": "asks for an implementation or test change",
+            "explain": "explains behavior or rationale",
+            "report_diagnostic": "reports a diagnostic or observed problem",
+            "none": "no technical request, explanation or diagnostic",
+            "unclear": "ambiguous or mixed"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "tone": {
+          "type": "choice",
+          "choice": "none",
+          "confidence": 0.51,
+          "probabilities": {
+            "concern": 0.41,
+            "uncertainty": 0.0,
+            "approval": 0.0,
+            "frustration": 0.0,
+            "none": 0.59,
+            "unclear": 0.0
+          }
+        },
+        "action": {
+          "type": "choice",
+          "choice": "explain",
+          "confidence": 0.91,
+          "probabilities": {
+            "request_edit": 0.07,
+            "explain": 0.93,
+            "report_diagnostic": 0.0,
+            "none": 0.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 543,
+        "output_tokens": 121
+      }
+    }
+  }
+]

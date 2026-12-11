@@ -1,0 +1,76 @@
+{
+  "pr": 2353,
+  "merge_commit": "02864bed296859c6e37447ac28adc45cdec1140b",
+  "nodes": [
+    {
+      "app": {
+        "slug": "netlify"
+      },
+      "conclusion": null,
+      "status": "QUEUED",
+      "workflowRun": null
+    },
+    {
+      "app": {
+        "slug": "cursor"
+      },
+      "conclusion": null,
+      "status": "QUEUED",
+      "workflowRun": null
+    },
+    {
+      "app": {
+        "slug": "claude"
+      },
+      "conclusion": null,
+      "status": "QUEUED",
+      "workflowRun": null
+    },
+    {
+      "app": {
+        "slug": "github-actions"
+      },
+      "conclusion": "SUCCESS",
+      "status": "COMPLETED",
+      "workflowRun": {
+        "runNumber": 2276,
+        "url": "https://github.com/danielmiessler/Fabric/actions/runs/45078363957",
+        "workflow": {
+          "name": "CodeQL"
+        }
+      }
+    },
+    {
+      "app": {
+        "slug": "github-actions"
+      },
+      "conclusion": "SUCCESS",
+      "status": "COMPLETED",
+      "workflowRun": {
+        "runNumber": 2781,
+        "url": "https://github.com/danielmiessler/Fabric/actions/runs/45078364179",
+        "workflow": {
+          "name": "Go Build"
+        }
+      }
+    },
+    {
+      "app": {
+        "slug": "github-actions"
+      },
+      "conclusion": "SUCCESS",
+      "status": "COMPLETED",
+      "workflowRun": {
+        "runNumber": 568,
+        "url": "https://github.com/danielmiessler/Fabric/actions/runs/45078364202",
+        "workflow": {
+          "name": "Update Version File and Create Tag"
+        }
+      }
+    }
+  ],
+  "pageInfo": {
+    "hasNextPage": false
+  },
+  "totalCount": 6
+}

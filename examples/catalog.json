@@ -1,0 +1,116 @@
+[
+  {
+    "repository": "torvalds/linux",
+    "reference": "v2.6.12",
+    "file": "linux-study/graphs/671bb96718d2c4fa28fb2b5a25bd2622b09d4b07ebfb1f17c329e1246b8fa973.sqlite",
+    "sha256": "671bb96718d2c4fa28fb2b5a25bd2622b09d4b07ebfb1f17c329e1246b8fa973",
+    "sources": [
+      {
+        "title": "Study report",
+        "kind": "Report",
+        "file": "linux-study/README.md",
+        "sha256": "d09002d10782c3d6c8cd1e91e29518dd0906542c5bc90ff316760b915fa2a0c2"
+      },
+      {
+        "title": "Snapshot acquisition",
+        "kind": "Receipt",
+        "file": "linux-study/capture.json",
+        "sha256": "37310fa6a75d15fdd883b77212fe98675c1fee2ef585c85330be23d970886df1"
+      },
+      {
+        "title": "Sign-off graph",
+        "kind": "Receipt",
+        "file": "linux-study/signoffs-receipt.json",
+        "sha256": "8be207609142a09264f839ec8531ec78456a5e43d4d01bc9ae92dfec969a511c"
+      },
+      {
+        "title": "Attribution graph",
+        "kind": "Receipt",
+        "file": "linux-study/receipt.json",
+        "sha256": "9657a03d23f9848d1148d4b01562c70cf05f22ce8c7cbf760d8bc67d9ae407fe"
+      }
+    ]
+  },
+  {
+    "repository": "Homebrew/legacy-homebrew",
+    "reference": "2009-12-31",
+    "file": "homebrew-study/graphs/188167ec6d9eb7e868b6ea746b43f590ed5548664b7eadc54ee9db179941f27b.sqlite",
+    "sha256": "188167ec6d9eb7e868b6ea746b43f590ed5548664b7eadc54ee9db179941f27b",
+    "sources": [
+      {
+        "title": "Study report",
+        "kind": "Report",
+        "file": "homebrew-study/README.md",
+        "sha256": "483c2eac0654c8587cb75d161bceeee4319e4de2c702e9c66e557e4728dca796"
+      },
+      {
+        "title": "Release and path evidence",
+        "kind": "Observation",
+        "file": "homebrew-study/evidence.json",
+        "sha256": "5c7d3005feb757beca03ec5f5b0ddfa052889c99e7a0d18ee5637f0d7c79dbb8"
+      },
+      {
+        "title": "First-parent merge timeline",
+        "kind": "Observation",
+        "file": "homebrew-study/timeline.json",
+        "sha256": "66872ae3cc41f87477c202a44d9e8435491bd4b02431cb1c7341115ea28b5b41"
+      },
+      {
+        "title": "Attribution graph",
+        "kind": "Receipt",
+        "file": "homebrew-study/attribution-receipt.json",
+        "sha256": "1cd84d274fe08f4aabe9fef6dced2f87afd686b2f5728613d4abd2d03dfa0862"
+      }
+    ]
+  },
+  {
+    "repository": "danielmiessler/Fabric",
+    "reference": "main",
+    "file": "fabric-study/graphs/eea7898fb77a6bb55076b502d91ad423032597da60e31903937106f640025583.sqlite",
+    "sha256": "eea7898fb77a6bb55076b502d91ad423032597da60e31903937106f640025583",
+    "sources": [
+      {
+        "title": "Study report",
+        "kind": "Report",
+        "file": "fabric-study/README.md",
+        "sha256": "e09f41c329d3a81540babf30af4d608a697f538e540520bcb8e7e478329fd39c"
+      },
+      {
+        "title": "History and release traces",
+        "kind": "Observation",
+        "file": "fabric-study/evidence.json",
+        "sha256": "06507a3c6da94442a5c36fbd7954453a6a8e67a07b0500bdb876280fd378ea55"
+      },
+      {
+        "title": "Authors, mergers and reviews",
+        "kind": "Observation",
+        "file": "fabric-study/collaboration.json",
+        "sha256": "ce1df93eeedc14c079c9b2f2d36f78dee8eba58d8cb52e0b1f6bb87c691ced4e"
+      },
+      {
+        "title": "GitHub GraphQL response",
+        "kind": "Source response",
+        "file": "fabric-study/github-response.json",
+        "sha256": "e43e2768b53c737f2a093a4bd25d7245d141e7ed510bb00e6dda5c641e7fed1b"
+      },
+      {
+        "title": "Actions and check suites",
+        "kind": "Observation",
+        "file": "fabric-study/actions.json",
+        "sha256": "09c96df3c4447db2b87272128992c3f40e4a1480c3c62bba7297fa17cc525c95"
+      },
+      {
+        "title": "Jev workflow assessments",
+        "kind": "Model inference",
+        "file": "fabric-study/actions-jev.json",
+        "sha256": "ba31fca2760bfbc901902f00304ce78c070e48a1c99a039dd41c885c5fabd402"
+      },
+      {
+        "title": "Published ref inventory",
+        "kind": "Source record",
+        "file": "fabric-study/refs.txt",
+        "sha256": "8767be5d115a35f426892504412ab90a8f4b49527fb1023e4dabe8927f65b5f7"
+      }
+    ]
+  }
+]

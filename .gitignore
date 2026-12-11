@@ -1,0 +1,6 @@
+/target/
+/dist/
+/.smesh-mcp/
+/evidence/
+__pycache__/
+.DS_Store

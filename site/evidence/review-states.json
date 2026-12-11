@@ -1,0 +1,14 @@
+{
+  "pr": 1517,
+  "merge_commit": "96070f6f39578122cc42d8e69e510c33f9e5051c",
+  "total": 1,
+  "page": {
+    "hasNextPage": false
+  },
+  "reviews": [
+    {
+      "state": "COMMENTED",
+      "submittedAt": "2025-06-15T05:41:24Z"
+    }
+  ]
+}

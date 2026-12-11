@@ -1,0 +1,87 @@
+[
+  {
+    "repository": "curl/curl",
+    "selection": "curl-7_10",
+    "commit": "e2e64798b5d3f1d1c75386448a6a56480828c0e5",
+    "path": "lib/url.c",
+    "expected": {
+      "commits": 2785,
+      "parent_edges": 2784,
+      "path_changes": 233,
+      "facts_sha256": "af63e2b2c2d8541ef9fc4a5762b2b257a3e00d5ad83d2294905cd4689ae27f3f",
+      "merges": 0,
+      "max_parents": 1,
+      "first_day": "1999-12-29",
+      "last_day": "2002-10-01",
+      "peak_commits_day": 38
+    }
+  },
+  {
+    "repository": "madler/zlib",
+    "selection": "v1.3.1",
+    "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+    "path": "zlib.h",
+    "expected": {
+      "commits": 635,
+      "parent_edges": 634,
+      "path_changes": 172,
+      "facts_sha256": "18abcf95509a756e13045e1100d382b0a6faab4df54b73a4d9d5eb866d96c467",
+      "merges": 0,
+      "max_parents": 1,
+      "first_day": "2011-09-10",
+      "last_day": "2024-01-22",
+      "peak_commits_day": 59
+    }
+  },
+  {
+    "repository": "copyleftdev/entropyx",
+    "selection": "main",
+    "commit": "6655b47bbd1147322e6f2483d7f713f64d49b8d5",
+    "path": "Cargo.toml",
+    "expected": {
+      "commits": 28,
+      "parent_edges": 27,
+      "path_changes": 8,
+      "facts_sha256": "3dbd5392523d87b02466356bd283d131c1d24d2a57303a383c99d0eb4359ffb6",
+      "merges": 0,
+      "max_parents": 1,
+      "first_day": "2026-04-17",
+      "last_day": "2026-07-19",
+      "peak_commits_day": 27
+    }
+  },
+  {
+    "repository": "astral-sh/uv",
+    "selection": "0.1.30",
+    "commit": "1512e07a2e7c05b7c9fcb457f35c7ef0f25d8d9b",
+    "path": "Cargo.toml",
+    "expected": {
+      "commits": 1605,
+      "parent_edges": 1604,
+      "path_changes": 175,
+      "facts_sha256": "97ce8c59220120c9e7e42981a229586c8476f8a2a9388608885245018973de81",
+      "merges": 0,
+      "max_parents": 1,
+      "first_day": "2023-10-05",
+      "last_day": "2024-04-09",
+      "peak_commits_day": 40
+    }
+  },
+  {
+    "repository": "git/git",
+    "selection": "v0.99.9",
+    "commit": "46774a81f9d6ca4d230d33757afe9dd07bfe398b",
+    "path": "Makefile",
+    "expected": {
+      "commits": 2269,
+      "parent_edges": 2386,
+      "path_changes": 399,
+      "facts_sha256": "bc2196f689a9e144f381ce0c2786071d46dccd903925462781bd78343e3b52e8",
+      "merges": 117,
+      "max_parents": 5,
+      "first_day": "2005-04-07",
+      "last_day": "2005-10-29",
+      "peak_commits_day": 35
+    }
+  }
+]

@@ -1,0 +1,80 @@
+[
+  {
+    "after": {
+      "byte_range": null,
+      "commit": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+      "mode": "100644",
+      "object": "sha1:d456114f02f1c97be7a8b98bcfcf71b461594f27",
+      "path_hex": "646f63732f737761676765722e6a736f6e",
+      "tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8"
+    },
+    "algorithm": "kilo.release-path-transition.v1",
+    "before": null,
+    "edges_examined_including_roots": 3833,
+    "fix": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+    "fix_parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+    "fix_parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+    "fix_tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8",
+    "matching_parent_edges": [],
+    "original_in_history": false,
+    "path_hex": "646f63732f737761676765722e6a736f6e",
+    "ref_target": "sha1:833b09081ef6b4dac2d5c50844820d9aa203d402",
+    "reference": "refs/tags/v1.4.349",
+    "semantic_equivalence": "unresolved",
+    "snapshot": "4b9245aafc4bc825990acf61dcc79d06a59e0672d4d55a6e59c8f09de35a5025",
+    "tip": "sha1:833b09081ef6b4dac2d5c50844820d9aa203d402",
+    "tip_matches_fix_path": false,
+    "tip_occurrence": null,
+    "tip_tree": "sha1:96941f381a7df35e56644ee5e3a959d83d97069f"
+  },
+  {
+    "after": {
+      "byte_range": null,
+      "commit": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+      "mode": "100644",
+      "object": "sha1:d456114f02f1c97be7a8b98bcfcf71b461594f27",
+      "path_hex": "646f63732f737761676765722e6a736f6e",
+      "tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8"
+    },
+    "algorithm": "kilo.release-path-transition.v1",
+    "before": null,
+    "edges_examined_including_roots": 3842,
+    "fix": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+    "fix_parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+    "fix_parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+    "fix_tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8",
+    "matching_parent_edges": [
+      {
+        "child": "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891",
+        "parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+        "parent_ordinal": 0,
+        "parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+        "tree": "sha1:741fc8550e758ff3ab497209d042ce8d62b462f8"
+      },
+      {
+        "child": "sha1:edaf1a0110febb4cff3d44ca34a9d43d32eb36a4",
+        "parent": "sha1:7ab5e8956ceef9414fd5020b2125a7979eccb2e7",
+        "parent_ordinal": 0,
+        "parent_tree": "sha1:18c1c6848bf344a9ca19a4dd527d63067ffb208d",
+        "tree": "sha1:f338f9f52f43a5373f6cd219a34e370b255beb5d"
+      }
+    ],
+    "original_in_history": true,
+    "path_hex": "646f63732f737761676765722e6a736f6e",
+    "ref_target": "sha1:8a2d5f82f10f8a51ac8e2eff3b15719f44104a95",
+    "reference": "refs/tags/v1.4.350",
+    "semantic_equivalence": "unresolved",
+    "snapshot": "4b9245aafc4bc825990acf61dcc79d06a59e0672d4d55a6e59c8f09de35a5025",
+    "tip": "sha1:8a2d5f82f10f8a51ac8e2eff3b15719f44104a95",
+    "tip_matches_fix_path": true,
+    "tip_occurrence": {
+      "byte_range": null,
+      "commit": "sha1:8a2d5f82f10f8a51ac8e2eff3b15719f44104a95",
+      "mode": "100644",
+      "object": "sha1:d456114f02f1c97be7a8b98bcfcf71b461594f27",
+      "path_hex": "646f63732f737761676765722e6a736f6e",
+      "tree": "sha1:731a36cc307a64d1db1197068dcbd7d02e570dd6"
+    },
+    "tip_tree": "sha1:731a36cc307a64d1db1197068dcbd7d02e570dd6"
+  }
+]

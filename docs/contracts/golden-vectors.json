@@ -1,0 +1,36 @@
+{
+  "commits": {
+    "A": "82a4b8be0e39242663e414f78e4ed40c9bdd9561",
+    "B": "5c1b0185620a5cbb2346c8fa6927f8da8a481190",
+    "C": "34ecac4ec555002d5e7d27adab066c4b39648ec6",
+    "M": "828d561b60494a6f645f408706b638de4d5ee17f"
+  },
+  "trees": {
+    "A": "c6bd96619d3bd5dddb9e99ef5228027bc7ab6d4b",
+    "B": "19f4d756d7ae650145cd3673cf26417ebc4c3fa9",
+    "C": "99db7748562ff5246e94d33d2f7c383acd2406f2",
+    "M": "f490fb121d53679ef72e292e8a450120487844ee"
+  },
+  "merge_fact": {
+    "kind": "path_delta",
+    "edge": {
+      "child": "sha1:828d561b60494a6f645f408706b638de4d5ee17f",
+      "child_tree": "sha1:f490fb121d53679ef72e292e8a450120487844ee",
+      "parent": "sha1:5c1b0185620a5cbb2346c8fa6927f8da8a481190",
+      "parent_tree": "sha1:19f4d756d7ae650145cd3673cf26417ebc4c3fa9",
+      "parent_ordinal": 0
+    },
+    "before": {
+      "commit": "sha1:5c1b0185620a5cbb2346c8fa6927f8da8a481190",
+      "tree": "sha1:19f4d756d7ae650145cd3673cf26417ebc4c3fa9",
+      "path_hex": "74657374",
+      "mode": "100644",
+      "object": "sha1:96f63704e8596761251f991bca60f7b3ef8afabd",
+      "byte_range": null
+    },
+    "after": null
+  },
+  "canonical_utf8": "{\"body\":{\"evidence\":[],\"path_prefixes_hex\":[\"74657374\"],\"roots\":[\"sha1:828d561b60494a6f645f408706b638de4d5ee17f\"]},\"domain\":\"scope\",\"version\":1}",
+  "domain": "scope",
+  "digest": "87bc00fbc28d283af34770f1ea2c12d1f923eb1951fae1c7fcb96df138cf7635"
+}

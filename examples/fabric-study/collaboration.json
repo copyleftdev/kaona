@@ -1,0 +1,89 @@
+{
+  "selection": "Seven purposively selected merged PRs. Each merge OID verified reachable from pinned main.",
+  "main": "0d8f539ba6861731a7cfe6b3a8665b10cde66a5d",
+  "pull_requests": [
+    {
+      "number": 1044,
+      "title": "Feat/rest api",
+      "author": "eugeis",
+      "merger": "danielmiessler",
+      "merged_at": "2024-10-13T14:40:32Z",
+      "oid": "d03bdbeb9b924b78f59b1485f2fe32f71298624f",
+      "reviews": []
+    },
+    {
+      "number": 1516,
+      "title": "Fix REST API pattern creation",
+      "author": "ksylvan",
+      "merger": "eugeis",
+      "merged_at": "2025-06-14T05:52:06Z",
+      "oid": "80fdccbe89d4802750640c667651b886f064433e",
+      "reviews": []
+    },
+    {
+      "number": 1517,
+      "title": "Fix: Prevent race conditions in versioning workflow.",
+      "author": "ksylvan",
+      "merger": "ksylvan",
+      "merged_at": "2025-06-15T05:51:39Z",
+      "oid": "96070f6f39578122cc42d8e69e510c33f9e5051c",
+      "reviews": [
+        [
+          "copilot-pull-request-reviewer[bot]",
+          "COMMENTED"
+        ]
+      ]
+    },
+    {
+      "number": 1577,
+      "title": "Add Custom Patterns Directory Support",
+      "author": "ksylvan",
+      "merger": "danielmiessler",
+      "merged_at": "2025-07-06T07:20:58Z",
+      "oid": "26b5bb2e9e66457ba82ba7232be871449b454ac0",
+      "reviews": []
+    },
+    {
+      "number": 1595,
+      "title": "Restructure project to align with standard Go layout",
+      "author": "ksylvan",
+      "merger": "ksylvan",
+      "merged_at": "2025-07-09T07:38:49Z",
+      "oid": "725c6f9327f8157f80a387a1e729306936808f9d",
+      "reviews": [
+        [
+          "copilot-pull-request-reviewer[bot]",
+          "COMMENTED"
+        ]
+      ]
+    },
+    {
+      "number": 2353,
+      "title": "fix(openai): report usage from the Responses API stream",
+      "author": "pcbeingused33",
+      "merger": "ksylvan",
+      "merged_at": "2026-11-22T22:33:12Z",
+      "oid": "02864bed296859c6e37447ac28adc45cdec1140b",
+      "reviews": [
+        [
+          "ksylvan",
+          "APPROVED"
+        ]
+      ]
+    },
+    {
+      "number": 2393,
+      "title": "feat(providers): add Atlara as an OpenAI-compatible provider",
+      "author": "sachinkrgarg",
+      "merger": "ksylvan",
+      "merged_at": "2026-12-09T15:00:11Z",
+      "oid": "696fe14353ea49cdca28e6c3ae225c3fe46f8423",
+      "reviews": [
+        [
+          "ksylvan",
+          "APPROVED"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "after": null,
+  "before": {
+    "byte_range": null,
+    "commit": "sha1:6c3f96add65cef26cf80fc157fa067de7c96f78b",
+    "mode": "100644",
+    "object": "sha1:6376196b1c15d5ab7adfac0d65f4dfedb40ed391",
+    "path_hex": "706b672f72656d6f746577726974652f7472656e645f746573742e676f",
+    "tree": "sha1:3777744cba7a1a98edfc70819e4e4b116a2c07c6"
+  },
+  "edge": {
+    "child": "sha1:626fcaa29567fa950106a9c3d4050a20821907a5",
+    "child_tree": "sha1:a0fddd51087b9cc5c8ef98a9f7166c922ac87cca",
+    "parent": "sha1:6c3f96add65cef26cf80fc157fa067de7c96f78b",
+    "parent_ordinal": 0,
+    "parent_tree": "sha1:3777744cba7a1a98edfc70819e4e4b116a2c07c6"
+  },
+  "kind": "path_delta"
+}

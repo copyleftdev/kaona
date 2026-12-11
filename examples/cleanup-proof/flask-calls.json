@@ -1,0 +1,110 @@
+[
+  {
+    "commit": "7b0088693ece1bd3a9238a6fdf56ed8df7a4d43b",
+    "request": {
+      "model": "jev-latest",
+      "state": "def do_teardown_appcontext(self, ctx: AppContext, exc: BaseException | None=None) -> None:\n    for func in reversed(self.teardown_appcontext_funcs):\n        self.ensure_sync(func)(exc)\n    appcontext_tearing_down.send(self, _async_wrapper=self.ensure_sync, exc=exc)",
+      "questions": {
+        "effect": {
+          "type": "choice",
+          "instructions": "Assume three registered synchronous teardown callbacks. The first callback in execution order raises ValueError. Which outcome does this code support for the remaining callbacks?",
+          "criteria": {
+            "continue": "attempt the remaining registered callbacks",
+            "stop": "the exception exits iteration before later callbacks",
+            "unclear": "the excerpt is insufficient"
+          }
+        },
+        "intent": {
+          "type": "choice",
+          "instructions": "What evidence in this excerpt establishes why the author selected this error behavior?",
+          "criteria": {
+            "explicit": "direct statement of author motive",
+            "unknown": "author motive is not established"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "effect": {
+          "type": "choice",
+          "choice": "stop",
+          "confidence": 0.82,
+          "probabilities": {
+            "continue": 0.09,
+            "stop": 0.88,
+            "unclear": 0.03
+          }
+        },
+        "intent": {
+          "type": "choice",
+          "choice": "unknown",
+          "confidence": 1.0,
+          "probabilities": {
+            "explicit": 0.0,
+            "unknown": 1.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 492,
+        "output_tokens": 67
+      }
+    }
+  },
+  {
+    "commit": "fbb6f0bc4c60a0bada0e03c3480d0ccf30a3c1df",
+    "request": {
+      "model": "jev-latest",
+      "state": "def do_teardown_appcontext(self, ctx: AppContext, exc: BaseException | None=None) -> None:\n    collect_errors = _CollectErrors()\n    for func in reversed(self.teardown_appcontext_funcs):\n        with collect_errors:\n            self.ensure_sync(func)(exc)\n    with collect_errors:\n        appcontext_tearing_down.send(self, _async_wrapper=self.ensure_sync, exc=exc)\n    collect_errors.raise_any('Errors during app teardown')\n\nclass _CollectErrors:\n\n    def __init__(self) -> None:\n        self.errors: list[BaseException] = []\n\n    def __enter__(self) -> None:\n        pass\n\n    def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None) -> bool:\n        if exc_val is not None:\n            self.errors.append(exc_val)\n        return True\n\n    def raise_any(self, message: str) -> None:\n        if self.errors:\n            if sys.version_info >= (3, 11):\n                raise BaseExceptionGroup(message, self.errors)\n            else:\n                raise self.errors[0]",
+      "questions": {
+        "effect": {
+          "type": "choice",
+          "instructions": "Assume three registered synchronous teardown callbacks. The first callback in execution order raises ValueError. Which outcome does this code support for the remaining callbacks?",
+          "criteria": {
+            "continue": "attempt the remaining registered callbacks",
+            "stop": "the exception exits iteration before later callbacks",
+            "unclear": "the excerpt is insufficient"
+          }
+        },
+        "intent": {
+          "type": "choice",
+          "instructions": "What evidence in this excerpt establishes why the author selected this error behavior?",
+          "criteria": {
+            "explicit": "direct statement of author motive",
+            "unknown": "author motive is not established"
+          }
+        }
+      }
+    },
+    "response": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "effect": {
+          "type": "choice",
+          "choice": "continue",
+          "confidence": 0.97,
+          "probabilities": {
+            "continue": 0.98,
+            "stop": 0.02,
+            "unclear": 0.0
+          }
+        },
+        "intent": {
+          "type": "choice",
+          "choice": "unknown",
+          "confidence": 0.98,
+          "probabilities": {
+            "explicit": 0.01,
+            "unknown": 0.99
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 685,
+        "output_tokens": 67
+      }
+    }
+  }
+]

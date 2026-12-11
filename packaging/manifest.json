@@ -1,0 +1,33 @@
+{
+  "manifest_version": "0.3",
+  "name": "kaona-forensics",
+  "display_name": "Kaona Repository Forensics",
+  "version": "0.1.0",
+  "description": "Trace Git history and inspect the evidence behind each commit.",
+  "author": {"name": "Kaona contributors"},
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/linux/kaona",
+    "mcp_config": {
+      "command": "${__dirname}/bin/linux/kaona",
+      "args": ["mcp"],
+      "env": {
+        "KAONA_CATALOG": "${user_config.catalog}",
+        "KAONA_BUNDLED_CATALOG": "${__dirname}/demo/catalog.json"
+      }
+    }
+  },
+  "user_config": {
+    "catalog": {
+      "type": "file",
+      "title": "Study catalog",
+      "description": "Choose a catalog.json or leave this empty to try the sample."
+    }
+  },
+  "tools": [
+    {"name":"list_repositories","description":"List available studies."},
+    {"name":"read_graph","description":"Browse graph relationships and events."},
+    {"name":"read_event","description":"Read a cited event."},
+    {"name":"read_source","description":"Read a verified study document."}
+  ]
+}

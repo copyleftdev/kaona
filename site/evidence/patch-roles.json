@@ -1,0 +1,11 @@
+{
+  "repository": "torvalds/linux",
+  "graph_sha256": "671bb96718d2c4fa28fb2b5a25bd2622b09d4b07ebfb1f17c329e1246b8fa973",
+  "event_ordinal": 1847,
+  "commit": "e41fb09b2fa15db095d3ee981299f488d7b48dfe",
+  "edge_counts": {
+    "authored": 1,
+    "committed": 1,
+    "signed_off_by": 3
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "model": "jev-latest",
+  "state": "Three independent synthetic passages. A (PR review): I'm worried the retry will write twice. Could we test that?\nB (code comment): Keep this fallback until all writers use the new format.\nC (review reply): Thanks for adding the regression test!",
+  "questions": {
+    "a_tone": {"type":"choice","instructions":"Which tone is explicitly expressed by the speaker in passage A?","criteria":{"concern":"explicit worry","appreciation":"explicit gratitude","none":"no explicit affect","unclear":"ambiguous"}},
+    "a_action": {"type":"choice","instructions":"What action does passage A request?","criteria":{"add_test":"add a test","change_runtime":"change production behavior","none":"no request","unclear":"ambiguous"}},
+    "b_tone": {"type":"choice","instructions":"Which tone is explicitly expressed in passage B?","criteria":{"concern":"explicit worry","appreciation":"explicit gratitude","none":"no explicit affect","unclear":"ambiguous"}},
+    "c_tone": {"type":"choice","instructions":"Which tone is explicitly expressed by the speaker in passage C?","criteria":{"concern":"explicit worry","appreciation":"explicit gratitude","none":"no explicit affect","unclear":"ambiguous"}}
+  }
+}
