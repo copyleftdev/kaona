@@ -52,3 +52,35 @@ The MCP server runs locally and reads the studies named in the selected catalog.
 ## Explore the city
 
 Open [the city atlas](https://copyleftdev.github.io/kaona/) in a browser to explore Linux v2.6.12. Scroll into one day’s tower to trace an e100 network driver patch through a mainline merge.
+
+
+### Opt-in local repository ingestion
+
+The default MCP catalog remains read-only: ingestion requests are denied unless the
+operator supplies a repeatable `--allow-repository NAME=PATH` option at startup:
+
+```sh
+kaona mcp --catalog /absolute/path/to/catalog.json \
+  --allow-repository project=/absolute/path/to/local/repository
+```
+
+Call `ingest_repository` with `{"repository":"project","revision":"HEAD"}`
+(the revision is optional). Only operator-configured aliases are accepted, never
+client filesystem paths, URLs or credentials. The server uses locally available
+Git objects only; it does not fetch, invoke hooks, or modify the source repository.
+A successful call returns graph metadata including `id`, `snapshot` and `tip`;
+use that `id` immediately with `read_graph` and `read_event`, or discover it through
+`list_repositories`, without restarting. The all-parent attribution timeline covers
+Git authors, committers and sign-offs, not inferred GitHub identities or PR reviews.
+
+Graphs and retained events are session-local in memory. Capture stores and graph
+staging files are temporary and removed after ingestion; snapshot IDs are provenance
+identifiers, not a promise of durable replay storage. Failures do not change the
+served catalog. Existing bundled studies remain available. The tool is advertised
+as non-read-only because it changes the session catalog, even when disabled.
+Allowlisting authorizes exposing the selected revision's ancestry and attribution
+to every client of that server. Keep private repository paths and generated evidence
+out of public catalogs, release bundles and commits. Only configure trusted local
+repositories: acquisition traverses the full reachable object closure before the
+existing timeline limit (one million commits) and 128 MiB graph/timeline checks;
+it does not yet provide an acquisition byte quota or cancellation deadline.

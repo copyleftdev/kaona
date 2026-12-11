@@ -25,6 +25,7 @@
     }
   },
   "tools": [
+    {"name":"ingest_repository","description":"Ingest an operator-allowlisted local Git revision for this session; disabled by default."},
     {"name":"list_repositories","description":"List available studies."},
     {"name":"read_graph","description":"Browse graph relationships and events."},
     {"name":"read_event","description":"Read a cited event."},
