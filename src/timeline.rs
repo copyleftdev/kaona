@@ -10,29 +10,29 @@ use std::{collections::BTreeMap, fs::File, io::Read, path::PathBuf};
 #[derive(clap::Args)]
 pub struct Options {
     #[arg(long)]
-    store: PathBuf,
+    pub(crate) store: PathBuf,
     #[arg(long)]
-    snapshot: String,
+    pub(crate) snapshot: String,
     /// Captured root name (use HEAD for a default single-revision capture).
     #[arg(long, default_value = "HEAD")]
-    reference: String,
+    pub(crate) reference: String,
     /// First UTC committer date to include (YYYY-MM-DD).
     #[arg(long)]
-    since: Option<NaiveDate>,
+    pub(crate) since: Option<NaiveDate>,
     /// Last UTC committer date to include (YYYY-MM-DD).
     #[arg(long)]
-    until: Option<NaiveDate>,
+    pub(crate) until: Option<NaiveDate>,
     #[arg(long, default_value_t = 1_000_000)]
-    max_commits: usize,
+    pub(crate) max_commits: usize,
     /// Walk every parent and report Git author/committer attribution, including non-merges.
     #[arg(long, conflicts_with_all = ["pr_records", "pr_records_id"])]
-    attribution: bool,
+    pub(crate) attribution: bool,
     /// Optional offline PR observations in the Fabric study format, pinned to this tip.
     #[arg(long)]
-    pr_records: Option<PathBuf>,
+    pub(crate) pr_records: Option<PathBuf>,
     /// Replay retained PR observations by raw member ID.
     #[arg(long, conflicts_with = "pr_records")]
-    pr_records_id: Option<String>,
+    pub(crate) pr_records_id: Option<String>,
 }
 
 #[derive(Deserialize)]

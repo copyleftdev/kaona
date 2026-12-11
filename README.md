@@ -38,10 +38,14 @@ Save the snapshot ID printed by the command. Use it to build a timeline, trace a
 
 ## What your client can read
 
-The MCP server runs locally and reads the studies named in the selected catalog. Tool results enter your client’s conversation context. Capture and optional GitHub enrichment are separate CLI commands.
+The MCP server runs locally and reads the studies named in the selected catalog. Tool results enter your client’s conversation context. Operator-allowlisted captures support session-owned investigations; external workers and GitHub access are separately opt-in.
 
 | Tool | What it returns |
 | --- | --- |
+| `list_local_repositories` / `list_local_refs` | Authorized local aliases, enabled integrations and paginated refs |
+| `capture_repository` / `ingest_repository` | Retained session snapshot and attribution graph |
+| `analyze_snapshot` | Index/history/replay, release tracing, timelines, graph packing, commit search/inspection, architecture and configured integrations |
+| `read_captured_payload` | Bounded captured blob or generated report, never arbitrary store records |
 | `list_repositories` | Available studies and their graph IDs |
 | `read_graph` | A page of events, people, relationships or source documents |
 | `read_event` | The original event record for a graph citation |
@@ -73,11 +77,13 @@ use that `id` immediately with `read_graph` and `read_event`, or discover it thr
 `list_repositories`, without restarting. The all-parent attribution timeline covers
 Git authors, committers and sign-offs, not inferred GitHub identities or PR reviews.
 
-Graphs and retained events are session-local in memory. Capture stores and graph
-staging files are temporary and removed after ingestion; snapshot IDs are provenance
-identifiers, not a promise of durable replay storage. Failures do not change the
-served catalog. Existing bundled studies remain available. The tool is advertised
-as non-read-only because it changes the session catalog, even when disabled.
+Graphs, captured object stores, derived indexes and selected timelines are retained
+for this server session. Snapshot IDs returned by capture work with
+`analyze_snapshot`; catalog-only snapshots do not imply a retained capture. Files
+are removed on graceful shutdown, not exported or persisted for another session.
+Failed or cancelled workers do not publish their staged local changes. Existing
+bundled studies remain available. Capture and analysis tools are non-read-only
+because they update session state, even when disabled.
 Allowlisting authorizes exposing the selected revision's ancestry and attribution
 to every client of that server. Keep private repository paths and generated evidence
 out of public catalogs, release bundles and commits. Only configure trusted local

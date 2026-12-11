@@ -134,7 +134,7 @@ The server reads published studies offline. From the project root, `kaona mcp` d
 | `read_event` | Pass a graph ID and the source ordinal from an event or edge to inspect the cited record. |
 | `read_source` | Pass a graph ID and a source digest to retrieve a document with its provenance label and original text. |
 
-The client owns the server process and its lifetime. The existing investigation commands handle capture, enrichment and graph packing.
+The client owns the server process and its lifetime. Published graph reads remain available without enabling local capture or external integrations. The session tools below reuse the CLI implementations, not subprocess CLI wrappers.
 
 
 ### Opt-in local repository ingestion
@@ -156,14 +156,126 @@ use that `id` immediately with `read_graph` and `read_event`, or discover it thr
 `list_repositories`, without restarting. The all-parent attribution timeline covers
 Git authors, committers and sign-offs, not inferred GitHub identities or PR reviews.
 
-Graphs and retained events are session-local in memory. Capture stores and graph
-staging files are temporary and removed after ingestion; snapshot IDs are provenance
-identifiers, not a promise of durable replay storage. Failures do not change the
-served catalog. Existing bundled studies remain available. The tool is advertised
-as non-read-only because it changes the session catalog, even when disabled.
+Graphs, captured object stores, derived indexes and selected timelines are retained
+for this server session. Snapshot IDs returned by capture work with
+`analyze_snapshot`; catalog-only snapshots do not imply a retained capture. Files
+are removed on graceful shutdown, not exported or persisted for another session.
+Failed or cancelled workers do not publish their staged local changes. Existing
+bundled studies remain available. Capture and analysis tools are non-read-only
+because they update session state, even when disabled.
 Allowlisting authorizes exposing the selected revision's ancestry and attribution
 to every client of that server. Keep private repository paths and generated evidence
 out of public catalogs, release bundles and commits. Only configure trusted local
 repositories: acquisition traverses the full reachable object closure before the
 existing timeline limit (one million commits) and 128 MiB graph/timeline checks;
 it does not yet provide an acquisition byte quota or cancellation deadline.
+
+### Session investigation tools and CLI coverage
+
+Start with `list_local_repositories` (aliases, enabled integrations and retained
+session snapshot IDs), then `list_local_refs` using an authorized
+`repository` alias. Ref records preserve exact names as `name_hex` and targets as
+`sha1:` IDs; pagination accepts `offset` and `limit` (1–100). No filesystem search,
+fetch, user-supplied executable, URL or credential is accepted by a tool.
+
+`capture_repository` accepts `repository` and either optional `revision` (default
+HEAD) or `all_refs: true`. `ingest_repository` remains the single-revision
+compatibility entry point. Both return `id` (graph), `snapshot`, `tip` and counts.
+For all-ref captures without HEAD, the initial graph selects the first captured
+UTF-8 root that peels to a commit. A capture with no such root still succeeds as
+retained evidence, explicitly returning `graph_published: false` and null graph
+ID/tip rather than inventing an empty attribution graph.
+Use the snapshot only with the server that captured it. Catalog graph IDs still
+work with the existing graph tools but do not authorize snapshot analysis.
+
+Call `analyze_snapshot` with a session snapshot and a tagged operation:
+
+```json
+{"snapshot":"<captured snapshot>","operation":{"kind":"index"}}
+{"snapshot":"<captured snapshot>","operation":{"kind":"history","path":"src/main.rs"}}
+{"snapshot":"<captured snapshot>","operation":{"kind":"replay","path":"src/main.rs","expect":"<history digest>"}}
+{"snapshot":"<captured snapshot>","operation":{"kind":"search_commits","query":"fix","limit":10}}
+{"snapshot":"<captured snapshot>","operation":{"kind":"inspect_commit","commit":"<40 lowercase hex digits>"}}
+```
+
+| Existing CLI command | MCP operation / coverage | Boundaries |
+| --- | --- | --- |
+| `investigate` | `capture_repository`; `ingest_repository` compatibility | Local alias, selected revision or all local refs. No fetch or arbitrary source/store path. |
+| `index` | `index`, optional `base` session snapshot and `max_changes` | Base must already be indexed in this session. Default 1 million changes, maximum 10 million. |
+| `history` | `history`, `path`, optional `expect`, `max_facts` | Index first. Default 1,000 facts, maximum 100,000; oversized replies fail. |
+| `replay` | `replay`, `path`, optional `expect` | Reconstructs retained objects; exact repository-relative path, no host reads. |
+| `trace-release` | `trace_release`, `fix`, `path`, `reference`, optional `max_edges` | Full unprefixed fix OID and captured ref name. Default 100,000 edges, maximum 1 million. |
+| `developer-timeline` | `developer_timeline`, optional `reference`, `since`, `until`, `attribution`, `max_commits`, `observations` | Default captured reference; first-parent merges by default or all-parent attribution. Default 100,000 commits, maximum 1 million. ISO UTC dates inclusive. Offline observations must be a captured blob or authorized report ID, never a host file; attribution and observations conflict. |
+| `github-enrich` | `github_enrich`, `pr`, optional `actions`, `offline` | Operator must bind this local alias to an exact GitHub repository. Uses existing authenticated gh, bounded queries/cache. Returns `observations_raw_id`; pass it as `observations` to a later developer timeline to join. |
+| `graph-pack` | `graph_pack` | Packs the most recently selected timeline, verifies it, publishes graph metadata to the session. No arbitrary input or export directory. |
+| `compare-json` | `compare_json`, `batches` (arrays of ordered payload ID arrays) | Explicit operator worker required. Only captured blobs; existing flat JSON, batch and worker limits apply. |
+| `architecture` | `architecture`, `before`, `after` captured blob IDs | Same pinned Python public-name comparison, directly over MCP rather than consuming A2A stdin or returning an A2A transport envelope. No arbitrary raw store records. |
+| `measure` | `measure` | Explicit operator Vajra executable required; same retained commit-parent population. |
+| `mcp` | Server transport, catalog startup and the preserved graph read tools | Operator startup configuration, not a recursively launchable tool. |
+
+The additional `snapshot_info` operation returns captured roots and coverage
+without host source paths. `list_objects` pages the captured Git inventory with
+optional `object_type` (`commit`, `tree`, `blob`, `tag`), `offset` and `limit`
+(1–100), including blob payload IDs even in noncommit-only captures.
+The `search_commits` operation searches commit messages as a
+case-sensitive literal substring, sorted by OID with `offset`/`limit` (1–100).
+`inspect_commit` requires a reachable full OID and returns message bytes, parents,
+recorded author name, timestamp and the commit tree's blobs (at most 10,000 files).
+It does not infer code dependencies, rename semantics or GitHub identities.
+`read_captured_payload` accepts `snapshot` and `payload` and returns exact hex
+bytes, at most 128 KiB. Only captured blobs and explicitly authorized generated
+reports are readable; build binaries, policies and arbitrary raw IDs are denied.
+
+### Operator-controlled integrations
+
+All are disabled by default. Add only the scopes needed at startup:
+
+```sh
+kaona mcp --catalog /absolute/path/to/catalog.json \
+  --allow-repository project=/absolute/path/to/repo.git \
+  --compare-worker /absolute/path/to/kaona-wtd-worker \
+  --vajra /absolute/path/to/vajra \
+  --allow-github-repository project=owner/repository
+```
+
+Build the protocol worker using `workers/wtd/build.sh`, not a general-purpose
+`wtd` executable. The JSON worker's existing Linux `timeout`/`prlimit` constraints
+remain in effect. Operator-selected executables are trusted, not sandboxed by MCP.
+Vajra and gh retain their existing CLI runtime characteristics; they do not yet
+have a server-enforced wall-clock termination deadline. Kaona's built-in network
+and credential access is limited to GitHub, via the operator's gh environment, for its
+configured repository. Online MCP attempts also share a session-level 60-second
+cooldown, including cancelled/failed attempts and cache hits; discarding a staged
+store cannot reset it. `offline: true` sends no GitHub requests and explicitly
+reports cache misses. No client can select another executable, credential scope,
+GitHub hostname or repository. CLI-owned durable stores, arbitrary timeline file
+imports, arbitrary raw payload uploads and remote publication are intentionally
+not exposed through MCP.
+
+### Retention, admission and cancellation
+
+New distinct graph publications are refused when the catalog contains 32 graphs.
+A server retains at most eight snapshots, each at most 512 MiB at successful
+publication. These are retained-state limits, not acquisition-time disk or memory
+quotas. Derived work stages a separate copy of its store; this costs additional
+I/O and temporary space. Analysis replies over 4 MiB fail without publishing.
+There is no durable export/import or snapshot eviction tool: start a fresh server
+when the session limit is reached. A hard kill may leave temporary directories.
+
+Capture, refs, payload reads and analysis share one background-work admission
+slot; excess work fails busy rather than queueing. The slot travels with the
+worker and remains held through handler-owned publication. rmcp cancellation
+signals a token rather than stopping blocking work. Workers return artifacts; the
+handler checks cancellation immediately before committing state, with no await
+between check and insertion on the current-thread runtime. Cancellation discards
+staged local changes and prevents graph/index/report publication; it does not
+interrupt capture, undo an already-issued GitHub request or terminate a trusted
+external executable. Other server sessions cannot access these captures or
+reports even if given their IDs.
+
+The packaged synthetic gates are `tools/check_bundle.py`,
+`tools/check_ingestion.py` and `tools/check_investigation.py`. The investigation
+gate accepts optional `--compare-worker` and `--vajra` to run real integrations,
+checks default denial and GitHub offline cache misses, and deterministically
+cancels real index work with a Linux-only test interposer. It does not claim live
+GitHub credential/network validation.
