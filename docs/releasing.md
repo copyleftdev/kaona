@@ -8,6 +8,8 @@ Use Python 3.11+, npm and a Rust toolchain. On Linux x86-64:
 cargo build --locked --release --target-dir target
 python3 tools/package_mcp.py --linux target/release/kaona
 python3 tools/check_bundle.py dist/*.mcpb
+# Linux only; requires cc and dynamically linked libc:
+python3 tools/check_ingestion.py dist/*.mcpb
 ```
 
 On Apple silicon, change `--linux` to `--darwin`. The check starts the packaged executable outside the checkout and retrieves the sample commit and its source. The bundle contains a fictional one-commit study. The three real repository studies are available separately in the source tree.

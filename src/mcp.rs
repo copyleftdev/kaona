@@ -1,4 +1,4 @@
-//! Serve only operator-published graph artifacts. No user-supplied filesystem paths.
+//! Serve verified graphs with optional operator-allowlisted local ingestion.
 use anyhow::{Context, Result, ensure};
 use rmcp::{
     ServerHandler, ServiceExt, handler::server::wrapper::Parameters, tool, tool_handler,
@@ -15,7 +15,10 @@ use std::{
     fs,
     io::{Read, Write},
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{
+        Arc, RwLock,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 #[derive(clap::Args)]
@@ -23,7 +26,43 @@ pub struct Options {
     /// JSON list of repository, reference, file (relative to catalog) and sha256.
     #[arg(long)]
     catalog: Option<PathBuf>,
+    /// Allow local ingestion under an operator-selected NAME=PATH alias. Repeatable.
+    #[arg(long, value_parser = local_repository)]
+    allow_repository: Vec<LocalRepository>,
 }
+#[derive(Clone)]
+struct LocalRepository {
+    name: String,
+    path: PathBuf,
+}
+
+fn local_repository(value: &str) -> Result<LocalRepository, String> {
+    let (name, path) = value.split_once('=').ok_or("expected NAME=PATH")?;
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+    {
+        return Err(
+            "repository alias must contain only letters, digits, underscores or hyphens".into(),
+        );
+    }
+    let path = fs::canonicalize(path).map_err(|e| e.to_string())?;
+    let repo = git2::Repository::open(&path).map_err(|e| e.to_string())?;
+    let root = repo
+        .workdir()
+        .unwrap_or(repo.path())
+        .canonicalize()
+        .map_err(|e| e.to_string())?;
+    if root != path {
+        return Err("repository path must be its worktree or bare repository root".into());
+    }
+    Ok(LocalRepository {
+        name: name.into(),
+        path,
+    })
+}
+
 #[derive(Deserialize)]
 struct SourceFile {
     title: String,
@@ -48,7 +87,7 @@ struct Publication {
     evidence: Vec<Value>,
     sources: Vec<Value>,
 }
-type Catalog = Arc<BTreeMap<String, Publication>>;
+type Catalog = Arc<RwLock<BTreeMap<String, Arc<Publication>>>>;
 
 fn read_rows(
     db: &Connection,
@@ -190,12 +229,21 @@ pub fn serve(opts: Options) -> Result<()> {
     for entry in entries {
         let (id, p) = publish(catalog_path.parent().unwrap_or(Path::new(".")), entry)?;
         ensure!(
-            catalog.insert(id, p).is_none(),
+            catalog.insert(id, Arc::new(p)).is_none(),
             "duplicate graph in catalog"
         );
     }
+    let mut repositories = BTreeMap::new();
+    for local in opts.allow_repository {
+        ensure!(
+            repositories.insert(local.name, local.path).is_none(),
+            "duplicate repository alias"
+        );
+    }
     let server = EvidenceServer {
-        catalog: Arc::new(catalog),
+        catalog: Arc::new(RwLock::new(catalog)),
+        repositories: Arc::new(repositories),
+        ingest_active: Arc::new(AtomicBool::new(false)),
     };
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -210,6 +258,16 @@ pub fn serve(opts: Options) -> Result<()> {
 #[derive(Clone)]
 struct EvidenceServer {
     catalog: Catalog,
+    repositories: Arc<BTreeMap<String, PathBuf>>,
+    ingest_active: Arc<AtomicBool>,
+}
+
+// Owned by the blocking worker, not the cancellable request future.
+struct IngestSlot(Arc<AtomicBool>);
+impl Drop for IngestSlot {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -247,15 +305,102 @@ struct Source {
 }
 
 impl EvidenceServer {
-    fn publication(&self, id: &str) -> Result<&Publication, String> {
+    fn publication(&self, id: &str) -> Result<Arc<Publication>, String> {
         self.catalog
+            .read()
+            .map_err(|_| "catalog unavailable")?
             .get(id)
+            .cloned()
             .ok_or_else(|| "Unknown published graph".into())
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct Ingest {
+    /// Operator-configured repository alias, never a filesystem path or URL.
+    repository: String,
+    /// Locally available Git revision. Defaults to HEAD.
+    revision: Option<String>,
+}
+
+impl EvidenceServer {
+    async fn ingest(&self, q: Ingest, cancelled: impl Fn() -> bool) -> Result<String, String> {
+        let path = self
+            .repositories
+            .get(&q.repository)
+            .cloned()
+            .ok_or("Repository is not allowlisted")?;
+        self.ingest_active
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| {
+                "Repository ingestion busy; retry after the active worker exits".to_string()
+            })?;
+        let slot = IngestSlot(self.ingest_active.clone());
+        let (id, publication) = tokio::task::spawn_blocking(move || {
+            let _slot = slot;
+            let build = || -> Result<(String, Publication)> {
+                let stage = tempfile::tempdir()?;
+                let revision = q.revision.as_deref().unwrap_or("HEAD");
+                let captured = crate::capture(
+                    &path,
+                    revision,
+                    false,
+                    &crate::Store(stage.path().join("store")),
+                )?;
+                let timeline = crate::timeline::local_attribution(
+                    stage.path().join("store"),
+                    crate::string(&captured["snapshot"])?.into(),
+                    revision.into(),
+                )?;
+                let input = stage.path().join("timeline.json");
+                fs::write(&input, serde_json::to_vec(&timeline)?)?;
+                let packed = crate::graph::pack(&input, &stage.path().join("graphs"))?;
+                publish(
+                    stage.path(),
+                    Entry {
+                        sources: Vec::new(),
+                        repository: q.repository.clone(),
+                        reference: revision.into(),
+                        file: PathBuf::from(crate::string(&packed["file"])?),
+                        sha256: crate::string(&packed["sha256"])?.into(),
+                    },
+                )
+            };
+            build().map_err(|_| "Local repository ingestion failed; catalog unchanged".to_string())
+        })
+        .await
+        .map_err(|_| "ingestion worker failed".to_string())??;
+        let meta = publication.meta.to_string();
+        let mut catalog = self.catalog.write().map_err(|_| "catalog unavailable")?;
+        // rmcp 3.12 signals cancellation but does not drop the handler future.
+        // On this server's current-thread runtime there is no await between
+        // the final cancellation check and insertion (the commit point).
+        if cancelled() {
+            return Err("Repository ingestion cancelled; catalog unchanged".into());
+        }
+        catalog.entry(id).or_insert_with(|| Arc::new(publication));
+        Ok(meta)
     }
 }
 
 #[tool_router]
 impl EvidenceServer {
+    /// Capture a locally available revision from an operator-allowlisted repository and expose its attribution graph for this session. Disabled unless configured by the operator; no fetch or credentials.
+    #[tool(annotations(
+        read_only_hint = false,
+        destructive_hint = false,
+        idempotent_hint = false,
+        open_world_hint = false
+    ))]
+    async fn ingest_repository(
+        &self,
+        Parameters(q): Parameters<Ingest>,
+        ctx: rmcp::service::RequestContext<rmcp::RoleServer>,
+    ) -> Result<String, String> {
+        self.ingest(q, || ctx.ct.is_cancelled()).await
+    }
+
     /// List published repositories with their graph IDs, snapshot IDs, reference and coverage counts.
     #[tool(annotations(
         read_only_hint = true,
@@ -264,7 +409,15 @@ impl EvidenceServer {
         open_world_hint = false
     ))]
     fn list_repositories(&self) -> String {
-        json!(self.catalog.values().map(|p| &p.meta).collect::<Vec<_>>()).to_string()
+        json!(
+            self.catalog
+                .read()
+                .expect("catalog lock poisoned")
+                .values()
+                .map(|p| &p.meta)
+                .collect::<Vec<_>>()
+        )
+        .to_string()
     }
 
     /// Read graph rows. Nodes are [id, kind, key], edges [source, relation, target, event ordinal], events [ordinal, commit node, UTC seconds]. Sources list document metadata.
@@ -337,3 +490,156 @@ impl EvidenceServer {
 
 #[tool_handler]
 impl ServerHandler for EvidenceServer {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn server(repositories: BTreeMap<String, PathBuf>) -> EvidenceServer {
+        EvidenceServer {
+            catalog: Arc::new(RwLock::new(BTreeMap::new())),
+            repositories: Arc::new(repositories),
+            ingest_active: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
+    fn ingest(
+        server: &EvidenceServer,
+        repository: &str,
+        revision: Option<&str>,
+    ) -> Result<String, String> {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(server.ingest(
+                Ingest {
+                    repository: repository.into(),
+                    revision: revision.map(str::to_owned),
+                },
+                || false,
+            ))
+    }
+
+    #[test]
+    fn busy_ingestion_does_not_queue_or_change_catalog() {
+        let server = server(BTreeMap::from([("fixture".into(), PathBuf::from("."))]));
+        server.ingest_active.store(true, Ordering::Release);
+        assert!(
+            ingest(&server, "fixture", None)
+                .unwrap_err()
+                .contains("busy")
+        );
+        assert_eq!(server.list_repositories(), "[]");
+    }
+
+    #[test]
+    fn worker_owns_slot_after_request_is_dropped() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let active = Arc::new(AtomicBool::new(true));
+            let slot = IngestSlot(active.clone());
+            let (started_tx, started_rx) = std::sync::mpsc::channel();
+            let (release_tx, release_rx) = std::sync::mpsc::channel();
+            let worker = tokio::task::spawn_blocking(move || {
+                let _slot = slot;
+                started_tx.send(()).unwrap();
+                release_rx.recv().unwrap();
+            });
+            started_rx.recv().unwrap();
+            worker.abort(); // Running blocking work cannot be aborted by Tokio.
+            drop(worker);
+            assert!(active.load(Ordering::Acquire));
+            release_tx.send(()).unwrap();
+            while active.load(Ordering::Acquire) {
+                tokio::task::yield_now().await;
+            }
+        });
+    }
+
+    #[test]
+    fn default_server_denies_paths_urls_and_unknown_aliases() {
+        let server = server(BTreeMap::new());
+        for name in ["unknown", "/etc", "../repo", "https://example.com/repo"] {
+            assert_eq!(
+                ingest(&server, name, None).unwrap_err(),
+                "Repository is not allowlisted"
+            );
+        }
+        assert_eq!(server.list_repositories(), "[]");
+        assert!(
+            serde_json::from_value::<Ingest>(json!({"repository":"test","path":"/etc"})).is_err()
+        );
+    }
+
+    #[test]
+    fn local_ingestion_publishes_readable_evidence_and_failures_are_atomic() {
+        let temp = tempfile::tempdir().unwrap();
+        let repo = git2::Repository::init(temp.path()).unwrap();
+        let tree_id = repo.index().unwrap().write_tree().unwrap();
+        let tree = repo.find_tree(tree_id).unwrap();
+        let sig = git2::Signature::new(
+            "Synthetic Author",
+            "synthetic@example.invalid",
+            &git2::Time::new(1700000000, 0),
+        )
+        .unwrap();
+        let commit = repo
+            .commit(Some("HEAD"), &sig, &sig, "synthetic fixture", &tree, &[])
+            .unwrap();
+        let local = local_repository(&format!("fixture={}", temp.path().display())).unwrap();
+        assert!(local_repository(&format!("../bad={}", temp.path().display())).is_err());
+        assert!(local_repository("fixture=https://example.com/repo").is_err());
+        let server = server(BTreeMap::from([(local.name, local.path)]));
+        let reader = server.clone();
+        let cancelled = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(server.ingest(
+                Ingest {
+                    repository: "fixture".into(),
+                    revision: None,
+                },
+                || true,
+            ));
+        assert!(cancelled.unwrap_err().contains("cancelled"));
+        assert_eq!(reader.list_repositories(), "[]");
+        assert!(!server.ingest_active.load(Ordering::Acquire));
+        assert!(ingest(&server, "fixture", Some("missing-revision")).is_err());
+        assert_eq!(reader.list_repositories(), "[]");
+        let meta: Value = serde_json::from_str(&ingest(&server, "fixture", None).unwrap()).unwrap();
+        assert_eq!(meta["events"], 1);
+        assert_eq!(meta["tip"], format!("sha1:{commit}"));
+        let graph = meta["id"].as_str().unwrap().to_owned();
+        let rows: Value = serde_json::from_str(
+            &reader
+                .read_graph(Parameters(Page {
+                    graph: graph.clone(),
+                    collection: Collection::Events,
+                    offset: 0,
+                    limit: Some(1),
+                }))
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(rows["total"], 1);
+        let event: Value = serde_json::from_str(
+            &reader
+                .read_event(Parameters(Event {
+                    graph,
+                    ordinal: rows["items"][0][0].as_u64().unwrap() as usize,
+                }))
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(event["commit"], format!("sha1:{commit}"));
+        assert_eq!(event["author_name_hex"], hex::encode("Synthetic Author"));
+        let before = reader.list_repositories();
+        assert!(ingest(&server, "fixture", Some("missing-revision")).is_err());
+        assert_eq!(before, reader.list_repositories());
+    }
+}

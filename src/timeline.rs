@@ -181,6 +181,20 @@ fn attribution(opts: &Options, repo: &Repository, tip: git2::Oid) -> Result<Valu
     )
 }
 
+pub fn local_attribution(store: PathBuf, snapshot: String, reference: String) -> Result<Value> {
+    run(Options {
+        store,
+        snapshot,
+        reference,
+        since: None,
+        until: None,
+        max_commits: 1_000_000,
+        attribution: true,
+        pr_records: None,
+        pr_records_id: None,
+    })
+}
+
 pub fn run(opts: Options) -> Result<Value> {
     if let (Some(start), Some(end)) = (opts.since, opts.until) {
         ensure!(start <= end, "--since must precede or equal --until");

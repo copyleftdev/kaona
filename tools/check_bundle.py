@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as tmp:
             send({"method":"notifications/initialized"})
             tools = request("tools/list", {})["tools"]
             assert {t["name"] for t in tools} == {t["name"] for t in manifest["tools"]}
-            assert all(t["annotations"]["readOnlyHint"] for t in tools)
+            assert all(t["annotations"]["readOnlyHint"] == (t["name"] != "ingest_repository") for t in tools)
             study, = call("list_repositories")
             graph = study["id"]
             event, = call("read_graph", graph=graph, collection="events")["items"]
