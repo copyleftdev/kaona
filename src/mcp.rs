@@ -15,7 +15,10 @@ use std::{
     fs,
     io::{Read, Write},
     path::{Path, PathBuf},
-    sync::{Arc, RwLock},
+    sync::{
+        Arc, RwLock,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 #[derive(clap::Args)]
@@ -240,6 +243,7 @@ pub fn serve(opts: Options) -> Result<()> {
     let server = EvidenceServer {
         catalog: Arc::new(RwLock::new(catalog)),
         repositories: Arc::new(repositories),
+        ingest_active: Arc::new(AtomicBool::new(false)),
     };
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -255,6 +259,15 @@ pub fn serve(opts: Options) -> Result<()> {
 struct EvidenceServer {
     catalog: Catalog,
     repositories: Arc<BTreeMap<String, PathBuf>>,
+    ingest_active: Arc<AtomicBool>,
+}
+
+// Owned by the blocking worker, not the cancellable request future.
+struct IngestSlot(Arc<AtomicBool>);
+impl Drop for IngestSlot {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -311,23 +324,21 @@ struct Ingest {
     revision: Option<String>,
 }
 
-#[tool_router]
 impl EvidenceServer {
-    /// Capture a locally available revision from an operator-allowlisted repository and expose its attribution graph for this session. Disabled unless configured by the operator; no fetch or credentials.
-    #[tool(annotations(
-        read_only_hint = false,
-        destructive_hint = false,
-        idempotent_hint = false,
-        open_world_hint = false
-    ))]
-    async fn ingest_repository(&self, Parameters(q): Parameters<Ingest>) -> Result<String, String> {
+    async fn ingest(&self, q: Ingest, cancelled: impl Fn() -> bool) -> Result<String, String> {
         let path = self
             .repositories
             .get(&q.repository)
             .cloned()
             .ok_or("Repository is not allowlisted")?;
-        let server = self.clone();
-        tokio::task::spawn_blocking(move || -> Result<String, String> {
+        self.ingest_active
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| {
+                "Repository ingestion busy; retry after the active worker exits".to_string()
+            })?;
+        let slot = IngestSlot(self.ingest_active.clone());
+        let (id, publication) = tokio::task::spawn_blocking(move || {
+            let _slot = slot;
             let build = || -> Result<(String, Publication)> {
                 let stage = tempfile::tempdir()?;
                 let revision = q.revision.as_deref().unwrap_or("HEAD");
@@ -356,19 +367,38 @@ impl EvidenceServer {
                     },
                 )
             };
-            let (id, publication) = build()
-                .map_err(|_| "Local repository ingestion failed; catalog unchanged".to_string())?;
-            let meta = publication.meta.to_string();
-            server
-                .catalog
-                .write()
-                .map_err(|_| "catalog unavailable")?
-                .entry(id)
-                .or_insert_with(|| Arc::new(publication));
-            Ok(meta)
+            build().map_err(|_| "Local repository ingestion failed; catalog unchanged".to_string())
         })
         .await
-        .map_err(|_| "ingestion worker failed".to_string())?
+        .map_err(|_| "ingestion worker failed".to_string())??;
+        let meta = publication.meta.to_string();
+        let mut catalog = self.catalog.write().map_err(|_| "catalog unavailable")?;
+        // rmcp 3.12 signals cancellation but does not drop the handler future.
+        // On this server's current-thread runtime there is no await between
+        // the final cancellation check and insertion (the commit point).
+        if cancelled() {
+            return Err("Repository ingestion cancelled; catalog unchanged".into());
+        }
+        catalog.entry(id).or_insert_with(|| Arc::new(publication));
+        Ok(meta)
+    }
+}
+
+#[tool_router]
+impl EvidenceServer {
+    /// Capture a locally available revision from an operator-allowlisted repository and expose its attribution graph for this session. Disabled unless configured by the operator; no fetch or credentials.
+    #[tool(annotations(
+        read_only_hint = false,
+        destructive_hint = false,
+        idempotent_hint = false,
+        open_world_hint = false
+    ))]
+    async fn ingest_repository(
+        &self,
+        Parameters(q): Parameters<Ingest>,
+        ctx: rmcp::service::RequestContext<rmcp::RoleServer>,
+    ) -> Result<String, String> {
+        self.ingest(q, || ctx.ct.is_cancelled()).await
     }
 
     /// List published repositories with their graph IDs, snapshot IDs, reference and coverage counts.
@@ -469,6 +499,7 @@ mod tests {
         EvidenceServer {
             catalog: Arc::new(RwLock::new(BTreeMap::new())),
             repositories: Arc::new(repositories),
+            ingest_active: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -481,10 +512,52 @@ mod tests {
             .enable_all()
             .build()
             .unwrap()
-            .block_on(server.ingest_repository(Parameters(Ingest {
-                repository: repository.into(),
-                revision: revision.map(str::to_owned),
-            })))
+            .block_on(server.ingest(
+                Ingest {
+                    repository: repository.into(),
+                    revision: revision.map(str::to_owned),
+                },
+                || false,
+            ))
+    }
+
+    #[test]
+    fn busy_ingestion_does_not_queue_or_change_catalog() {
+        let server = server(BTreeMap::from([("fixture".into(), PathBuf::from("."))]));
+        server.ingest_active.store(true, Ordering::Release);
+        assert!(
+            ingest(&server, "fixture", None)
+                .unwrap_err()
+                .contains("busy")
+        );
+        assert_eq!(server.list_repositories(), "[]");
+    }
+
+    #[test]
+    fn worker_owns_slot_after_request_is_dropped() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let active = Arc::new(AtomicBool::new(true));
+            let slot = IngestSlot(active.clone());
+            let (started_tx, started_rx) = std::sync::mpsc::channel();
+            let (release_tx, release_rx) = std::sync::mpsc::channel();
+            let worker = tokio::task::spawn_blocking(move || {
+                let _slot = slot;
+                started_tx.send(()).unwrap();
+                release_rx.recv().unwrap();
+            });
+            started_rx.recv().unwrap();
+            worker.abort(); // Running blocking work cannot be aborted by Tokio.
+            drop(worker);
+            assert!(active.load(Ordering::Acquire));
+            release_tx.send(()).unwrap();
+            while active.load(Ordering::Acquire) {
+                tokio::task::yield_now().await;
+            }
+        });
     }
 
     #[test]
@@ -522,6 +595,20 @@ mod tests {
         assert!(local_repository("fixture=https://example.com/repo").is_err());
         let server = server(BTreeMap::from([(local.name, local.path)]));
         let reader = server.clone();
+        let cancelled = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(server.ingest(
+                Ingest {
+                    repository: "fixture".into(),
+                    revision: None,
+                },
+                || true,
+            ));
+        assert!(cancelled.unwrap_err().contains("cancelled"));
+        assert_eq!(reader.list_repositories(), "[]");
+        assert!(!server.ingest_active.load(Ordering::Acquire));
         assert!(ingest(&server, "fixture", Some("missing-revision")).is_err());
         assert_eq!(reader.list_repositories(), "[]");
         let meta: Value = serde_json::from_str(&ingest(&server, "fixture", None).unwrap()).unwrap();
