@@ -1,5 +1,8 @@
 //! Serve verified graphs with optional operator-allowlisted local ingestion.
+#[path = "mcp_investigation.rs"]
+mod investigation;
 use anyhow::{Context, Result, ensure};
+use investigation::{Analysis, CaptureRequest, LocalQuery, PayloadQuery, Retained, Workers};
 use rmcp::{
     ServerHandler, ServiceExt, handler::server::wrapper::Parameters, tool, tool_handler,
     tool_router,
@@ -29,6 +32,8 @@ pub struct Options {
     /// Allow local ingestion under an operator-selected NAME=PATH alias. Repeatable.
     #[arg(long, value_parser = local_repository)]
     allow_repository: Vec<LocalRepository>,
+    #[command(flatten)]
+    workers: Workers,
 }
 #[derive(Clone)]
 struct LocalRepository {
@@ -240,10 +245,14 @@ pub fn serve(opts: Options) -> Result<()> {
             "duplicate repository alias"
         );
     }
+    let mut workers = opts.workers;
+    workers.validate(&repositories)?;
     let server = EvidenceServer {
         catalog: Arc::new(RwLock::new(catalog)),
         repositories: Arc::new(repositories),
         ingest_active: Arc::new(AtomicBool::new(false)),
+        retained: Arc::new(RwLock::new(BTreeMap::new())),
+        workers: Arc::new(workers),
     };
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -260,6 +269,8 @@ struct EvidenceServer {
     catalog: Catalog,
     repositories: Arc<BTreeMap<String, PathBuf>>,
     ingest_active: Arc<AtomicBool>,
+    retained: Arc<RwLock<BTreeMap<String, Arc<Retained>>>>,
+    workers: Arc<Workers>,
 }
 
 // Owned by the blocking worker, not the cancellable request future.
@@ -326,66 +337,89 @@ struct Ingest {
 
 impl EvidenceServer {
     async fn ingest(&self, q: Ingest, cancelled: impl Fn() -> bool) -> Result<String, String> {
-        let path = self
-            .repositories
-            .get(&q.repository)
-            .cloned()
-            .ok_or("Repository is not allowlisted")?;
-        self.ingest_active
-            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-            .map_err(|_| {
-                "Repository ingestion busy; retry after the active worker exits".to_string()
-            })?;
-        let slot = IngestSlot(self.ingest_active.clone());
-        let (id, publication) = tokio::task::spawn_blocking(move || {
-            let _slot = slot;
-            let build = || -> Result<(String, Publication)> {
-                let stage = tempfile::tempdir()?;
-                let revision = q.revision.as_deref().unwrap_or("HEAD");
-                let captured = crate::capture(
-                    &path,
-                    revision,
-                    false,
-                    &crate::Store(stage.path().join("store")),
-                )?;
-                let timeline = crate::timeline::local_attribution(
-                    stage.path().join("store"),
-                    crate::string(&captured["snapshot"])?.into(),
-                    revision.into(),
-                )?;
-                let input = stage.path().join("timeline.json");
-                fs::write(&input, serde_json::to_vec(&timeline)?)?;
-                let packed = crate::graph::pack(&input, &stage.path().join("graphs"))?;
-                publish(
-                    stage.path(),
-                    Entry {
-                        sources: Vec::new(),
-                        repository: q.repository.clone(),
-                        reference: revision.into(),
-                        file: PathBuf::from(crate::string(&packed["file"])?),
-                        sha256: crate::string(&packed["sha256"])?.into(),
-                    },
-                )
-            };
-            build().map_err(|_| "Local repository ingestion failed; catalog unchanged".to_string())
-        })
+        self.capture_local(
+            CaptureRequest {
+                repository: q.repository,
+                revision: q.revision,
+                all_refs: false,
+            },
+            cancelled,
+        )
         .await
-        .map_err(|_| "ingestion worker failed".to_string())??;
-        let meta = publication.meta.to_string();
-        let mut catalog = self.catalog.write().map_err(|_| "catalog unavailable")?;
-        // rmcp 3.12 signals cancellation but does not drop the handler future.
-        // On this server's current-thread runtime there is no await between
-        // the final cancellation check and insertion (the commit point).
-        if cancelled() {
-            return Err("Repository ingestion cancelled; catalog unchanged".into());
-        }
-        catalog.entry(id).or_insert_with(|| Arc::new(publication));
-        Ok(meta)
     }
 }
 
 #[tool_router]
 impl EvidenceServer {
+    /// Discover operator-allowlisted local aliases and enabled integrations. Never exposes host paths.
+    #[tool(annotations(
+        read_only_hint = true,
+        destructive_hint = false,
+        idempotent_hint = true,
+        open_world_hint = false
+    ))]
+    fn list_local_repositories(&self) -> String {
+        self.local_repositories()
+    }
+
+    /// List locally available Git refs with byte-preserving names, object IDs and pagination; no fetch.
+    #[tool(annotations(
+        read_only_hint = true,
+        destructive_hint = false,
+        idempotent_hint = true,
+        open_world_hint = false
+    ))]
+    async fn list_local_refs(
+        &self,
+        Parameters(q): Parameters<LocalQuery>,
+    ) -> Result<String, String> {
+        self.refs(q).await
+    }
+
+    /// Capture a revision or all local refs into a retained session snapshot. Publish attribution when a captured commit root exists; otherwise return explicit graph_published=false. At most eight snapshots per session; cleaned on graceful shutdown.
+    #[tool(annotations(
+        read_only_hint = false,
+        destructive_hint = false,
+        idempotent_hint = false,
+        open_world_hint = false
+    ))]
+    async fn capture_repository(
+        &self,
+        Parameters(q): Parameters<CaptureRequest>,
+        ctx: rmcp::service::RequestContext<rmcp::RoleServer>,
+    ) -> Result<String, String> {
+        self.capture_local(q, || ctx.ct.is_cancelled()).await
+    }
+
+    /// Run an existing Kaona analysis against a session-owned snapshot. Index before history; developer_timeline before graph_pack or github_enrich. Paths are literal repository-relative names, never host paths. Inspect commits to discover authorized blob payloads. External workers and GitHub require explicit operator configuration. Cancellation discards local derived state, not external requests already sent. Responses above 4 MiB fail atomically.
+    #[tool(annotations(
+        read_only_hint = false,
+        destructive_hint = false,
+        idempotent_hint = false,
+        open_world_hint = true
+    ))]
+    async fn analyze_snapshot(
+        &self,
+        Parameters(q): Parameters<Analysis>,
+        ctx: rmcp::service::RequestContext<rmcp::RoleServer>,
+    ) -> Result<String, String> {
+        self.analyze(q, || ctx.ct.is_cancelled()).await
+    }
+
+    /// Read an authorized captured blob or generated analysis report, at most 128 KiB, as exact hex bytes. Build and arbitrary store members are never exposed.
+    #[tool(annotations(
+        read_only_hint = true,
+        destructive_hint = false,
+        idempotent_hint = true,
+        open_world_hint = false
+    ))]
+    async fn read_captured_payload(
+        &self,
+        Parameters(q): Parameters<PayloadQuery>,
+    ) -> Result<String, String> {
+        self.payload(q).await
+    }
+
     /// Capture a locally available revision from an operator-allowlisted repository and expose its attribution graph for this session. Disabled unless configured by the operator; no fetch or credentials.
     #[tool(annotations(
         read_only_hint = false,
@@ -500,6 +534,8 @@ mod tests {
             catalog: Arc::new(RwLock::new(BTreeMap::new())),
             repositories: Arc::new(repositories),
             ingest_active: Arc::new(AtomicBool::new(false)),
+            retained: Arc::new(RwLock::new(BTreeMap::new())),
+            workers: Arc::new(Workers::default()),
         }
     }
 

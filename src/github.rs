@@ -14,22 +14,22 @@ use std::{
 #[derive(clap::Args)]
 pub struct Options {
     #[arg(long)]
-    store: PathBuf,
+    pub(crate) store: PathBuf,
     /// Output of kaona developer-timeline.
     #[arg(long)]
-    timeline: PathBuf,
+    pub(crate) timeline: PathBuf,
     /// Exact GitHub owner/name.
     #[arg(long)]
-    repository: String,
+    pub(crate) repository: String,
     /// One to eight PR numbers from the input timeline.
     #[arg(long, required = true, value_delimiter = ',')]
-    pr: Vec<u32>,
+    pub(crate) pr: Vec<u32>,
     /// Include up to eight check suites and any linked Actions runs on each merge commit.
     #[arg(long)]
-    actions: bool,
+    pub(crate) actions: bool,
     /// Read retained responses only.
     #[arg(long)]
-    offline: bool,
+    pub(crate) offline: bool,
 }
 
 const FIELDS: &str = "number url createdAt mergedAt author{login} mergedBy{login} mergeCommit{oid}

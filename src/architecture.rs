@@ -60,7 +60,7 @@ fn signatures(store: &Store, id: &str) -> Result<Result<BTreeSet<String>, &'stat
 }
 
 impl Investigator {
-    fn compare(&self) -> Result<Value> {
+    pub(crate) fn compare(&self) -> Result<Value> {
         let before = signatures(&self.store, &self.before)?;
         let after = if self.before == self.after {
             before.clone()

@@ -25,6 +25,11 @@
     }
   },
   "tools": [
+    {"name":"list_local_repositories","description":"Discover operator-authorized local aliases and enabled integrations."},
+    {"name":"list_local_refs","description":"Page through locally available Git refs without fetching."},
+    {"name":"capture_repository","description":"Retain a revision or all local refs for session-owned investigations."},
+    {"name":"analyze_snapshot","description":"Run index, history, replay, release tracing, timelines, graph packing, commit inspection/search, architecture, configured comparison/measurement and scoped GitHub enrichment."},
+    {"name":"read_captured_payload","description":"Read a bounded captured blob or authorized generated report; never arbitrary store records."},
     {"name":"ingest_repository","description":"Ingest an operator-allowlisted local Git revision for this session; disabled by default."},
     {"name":"list_repositories","description":"List available studies."},
     {"name":"read_graph","description":"Browse graph relationships and events."},
