@@ -52,7 +52,8 @@ with tempfile.TemporaryDirectory() as tmp:
             tools = request("tools/list", {})["tools"]
             assert {t["name"] for t in tools} == {t["name"] for t in manifest["tools"]}
             assert all(t["annotations"]["readOnlyHint"] == (t["name"] not in {"ingest_repository", "capture_repository", "analyze_snapshot"}) for t in tools)
-            study, = call("list_repositories")
+            studies = {s["repository"]: s for s in call("list_repositories")}
+            study = studies["kaona/sample"]
             graph = study["id"]
             event, = call("read_graph", graph=graph, collection="events")["items"]
             record = call("read_event", graph=graph, ordinal=event[0])
@@ -62,6 +63,16 @@ with tempfile.TemporaryDirectory() as tmp:
             text = call("read_source", graph=graph, sha256=doc["sha256"])["text"]
             assert hashlib.sha256(text.encode()).hexdigest() == doc["sha256"]
             print(study["repository"], record["commit"])
+            fabric = studies["danielmiessler/Fabric"]["id"]
+            source, = call("read_graph", graph=fabric, collection="sources")["items"]
+            evidence = call("read_source", graph=fabric, sha256=source["sha256"])["text"]
+            traces = json.loads(evidence)["release_traces"]
+            assert all(t["fix"] == "sha1:c06c94f8b868ec4b1b3d696f7459921eead41891"
+                       and bytes.fromhex(t["path_hex"]) == b"docs/swagger.json" for t in traces)
+            assert {t["reference"]: (t["original_in_history"], t["tip_matches_fix_path"])
+                    for t in traces} == {"refs/tags/v1.4.349": (False, False),
+                                         "refs/tags/v1.4.350": (True, True)}
+            print("Fabric c06c94f8 and its docs/swagger.json blob are present in v1.4.350, absent in v1.4.349.")
         finally:
             proc.stdin.close()
             proc.wait(timeout=10)

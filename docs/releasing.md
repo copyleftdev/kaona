@@ -12,7 +12,7 @@ python3 tools/check_bundle.py dist/*.mcpb
 python3 tools/check_ingestion.py dist/*.mcpb
 ```
 
-On Apple silicon, change `--linux` to `--darwin`. The check starts the packaged executable outside the checkout and retrieves the sample commit and its source. The bundle contains a fictional one-commit study. The three real repository studies are available separately in the source tree.
+On Apple silicon, change `--linux` to `--darwin`. The check starts the packaged executable outside the checkout and retrieves the fictional sample commit and the Fabric release traces. The source catalog in `examples/catalog.json` includes the full Fabric, Homebrew and Linux studies.
 
 ## Publish a release
 

@@ -8,11 +8,11 @@ Explore the [interactive evidence stories](https://copyleftdev.github.io/kaona/#
 
 ## Try it with Claude Desktop
 
-1. [Build the desktop bundle](docs/releasing.md) for your platform.
-2. In Claude Desktop, open **Settings → Extensions → Advanced settings → Install Extension** and select the file. Use the bundled sample catalog for your first run.
-3. Ask **“In the Kaona sample, who authored the commit, who committed it, and what is the full commit ID?”**
+1. On Apple silicon, download the `.mcpb` file and `SHA256SUMS` from the same [Kaona release](https://github.com/copyleftdev/kaona/releases). In the download directory, run `shasum -a 256 -c SHA256SUMS` and check that the bundle reports `OK`. You can also [build from source](docs/releasing.md).
+2. In Claude Desktop, open **Settings → Extensions → Advanced settings → Install Extension** and select the verified file. Leave **Study catalog** empty to use the bundled evidence.
+3. Ask **“In Fabric, did the commit that added docs/swagger.json reach v1.4.349 or v1.4.350? Cite the commit and the release traces.”**
 
-The sample has one commit. The answer should name **Ada Example** as author and **Sam Example** as committer, with the commit ID from the event record. Choose another catalog in the extension settings to explore your own studies.
+The traces show that `v1.4.350` contains `c06c94f8b868ec4b1b3d696f7459921eead41891` and the original file blob. Both are absent from `v1.4.349`. The bundle also includes a fictional one-commit study for exploring author and committer attribution.
 
 ## Try it with Codex CLI
 
@@ -21,10 +21,10 @@ From this checkout on macOS or Linux, build and register the server:
 ```sh
 cargo build --release --locked --target-dir target
 codex mcp add kaona-forensics -- "$PWD/target/release/kaona" mcp \
-  --catalog "$PWD/packaging/demo/catalog.json"
+  --catalog "$PWD/examples/catalog.json"
 ```
 
-Ask the same question in Codex. To explore the Linux, Homebrew and Fabric studies instead, use `examples/catalog.json` as the catalog path.
+Ask the same Fabric question in Codex. This catalog also includes the Linux and Homebrew studies.
 
 ## Capture your own repository
 
