@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-18T19:17:54.068Z",
         "reason": "Agent review: Space Grotesk is the incumbent landing page font specified before the release edits; this task preserves that typography."
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "site/style.css"
+        ],
+        "createdAt": "2026-12-18T19:34:42.546Z",
+        "reason": "Agent review: the root font stack predates the release work and implements the established landing-page typography."
       }
     ]
   }
