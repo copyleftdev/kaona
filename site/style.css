@@ -18,7 +18,7 @@ figcaption{justify-content:space-between}
 @media(max-width:750px){#journey .hero{align-content:center;gap:15px}.chapter h2{font-size:48px}.chapter h1{font-size:clamp(43px,10vw,64px)}.intro p{font-size:14px;margin:12px 0}#steps{margin-top:12px}#city{height:min(41svh,85vw);aspect-ratio:auto}}
 @media(max-height:520px) and (min-width:600px){#journey .hero{grid-template-columns:1fr 1.2fr}#city{height:64svh}.chapter h1,.chapter h2{font-size:42px}}
 @media(max-width:480px){header nav{gap:10px;font-size:11px}header{padding-inline:14px}}
-#uses{height:310svh;border-top:1px solid var(--line)}
+#uses{height:310svh;border-top:1px solid var(--line);padding-top:12px}
 .case-stage{position:sticky;top:0;min-height:100svh;display:grid;align-content:center;gap:clamp(16px,4vh,40px)}
 .case-heading,.case-spread{display:grid;grid-template-columns:0.85fr 1.3fr;align-items:center;gap:5%}
 .case-heading h2,.case-copy h3{margin:0;letter-spacing:-.055em;line-height:1.03;font-weight:550}

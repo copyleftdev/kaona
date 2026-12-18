@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-18T19:17:54.053Z",
+        "reason": "Agent review: the remaining quickstart warning misses its clamp(36px,5vw,80px) top padding; the separate use-cases border inset was fixed."
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-18T19:17:54.068Z",
+        "reason": "Agent review: Space Grotesk is the incumbent landing page font specified before the release edits; this task preserves that typography."
+      }
+    ]
+  }
+}
