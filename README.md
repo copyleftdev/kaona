@@ -8,7 +8,7 @@ Explore the [interactive evidence stories](https://copyleftdev.github.io/kaona/#
 
 ## Try it with Claude Desktop
 
-1. On Apple silicon, download the `.mcpb` file and `SHA256SUMS` from the same [Kaona release](https://github.com/copyleftdev/kaona/releases). In the download directory, run `shasum -a 256 -c SHA256SUMS` and check that the bundle reports `OK`. You can also [build from source](docs/releasing.md).
+1. On Apple silicon, check [Kaona releases](https://github.com/copyleftdev/kaona/releases) for a desktop bundle. Download the `.mcpb` file and `SHA256SUMS` from the same release, or [build the bundle locally](docs/releasing.md) to generate both files. In the download directory, run `shasum -a 256 -c SHA256SUMS` and check that the bundle reports `OK`.
 2. In Claude Desktop, open **Settings → Extensions → Advanced settings → Install Extension** and select the verified file. Leave **Study catalog** empty to use the bundled evidence.
 3. Ask **“In Fabric, did the commit that added docs/swagger.json reach v1.4.349 or v1.4.350? Cite the commit and the release traces.”**
 
