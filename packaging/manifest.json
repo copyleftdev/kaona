@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "description": "Trace Git history and inspect the evidence behind each commit.",
   "author": {"name": "Kaona contributors"},
+  "license": "AGPL-3.0-or-later",
   "server": {
     "type": "binary",
     "entry_point": "bin/linux/kaona",

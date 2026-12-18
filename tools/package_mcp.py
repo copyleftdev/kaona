@@ -53,8 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
     catalog = demo / "catalog.json"
     catalog.write_text(json.dumps([*json.loads(catalog.read_text()), fabric], indent=2))
     for notice in ["LICENSE", "NOTICE"]:
-        if (ROOT / notice).exists():
-            shutil.copy(ROOT / notice, stage / notice)
+        shutil.copy(ROOT / notice, stage / notice)
     artifact = out / f"kaona-forensics-{version}.mcpb"
     subprocess.run(["npx", "--yes", "@anthropic-ai/mcpb@2.1.2", "pack",
                     str(stage), str(artifact)], check=True)

@@ -61,7 +61,33 @@ jobs:
           test -f LICENSE
           version=$(python3 -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['package']['version'])")
           test "$GITHUB_REF_NAME" = "v$version"
+          source_name="kaona-$version-source"
+          mkdir -p "$RUNNER_TEMP/$source_name/.cargo"
+          git archive HEAD | tar -xC "$RUNNER_TEMP/$source_name"
+          (
+            cd "$RUNNER_TEMP/$source_name"
+            cargo vendor --locked vendor > .cargo/config.toml
+            CARGO_HOME="$RUNNER_TEMP/offline-cargo" cargo metadata --offline --locked --format-version 1 > /dev/null
+          )
+          tar -C "$RUNNER_TEMP" -czf "dist/$source_name.tar.gz" "$source_name"
           cd dist
           sha256sum -c SHA256SUMS
           python3 ../tools/registry_manifest.py "$GITHUB_REPOSITORY" ./*.mcpb > server.json
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ./*.mcpb SHA256SUMS server.json
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ./*.mcpb SHA256SUMS server.json "$source_name.tar.gz"
+  registry:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, id-token: write}
+    steps:
+      - name: Validate and publish the released manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern server.json
+          gh release download v1.8.37 --repo modelcontextprotocol/registry --pattern mcp-publisher_linux_amd64.tar.gz
+          echo 'b02fb3df0a3ae35a1ebcf66cf64f367890360ac7a143c8a2a597f541586be4e4  mcp-publisher_linux_amd64.tar.gz' | sha256sum -c -
+          tar -xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

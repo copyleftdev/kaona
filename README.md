@@ -4,6 +4,8 @@
 
 Did the fix reach the release? When a test disappeared, what still checked that behavior? Kaona helps you follow questions like these through Git history and point to the commit, file, or review behind the answer.
 
+Kaona is licensed under the [GNU Affero General Public License, version 3 or later](LICENSE). The [release downloads](https://github.com/copyleftdev/kaona/releases) include the corresponding source and locked Rust dependencies. Third-party components retain their own [licenses and notices](NOTICE).
+
 Explore the [interactive evidence stories](https://copyleftdev.github.io/kaona/#uses), try the [Grafana test investigation](examples/grafana-test-study/README.md), or capture your own repository with the Rust CLI and explore the evidence through a local MCP client.
 
 ## Try it with Claude Desktop
