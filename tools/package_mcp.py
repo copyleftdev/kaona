@@ -39,7 +39,19 @@ with tempfile.TemporaryDirectory() as tmp:
     config["command"] = commands[first]["command"]
     config["platform_overrides"] = commands
     (stage / "manifest.json").write_text(json.dumps(manifest, indent=2))
-    shutil.copytree(ROOT / "packaging/demo", stage / "demo")
+    demo = stage / "demo"
+    shutil.copytree(ROOT / "packaging/demo", demo)
+    examples = ROOT / "examples"
+    fabric, = (s for s in json.loads((examples / "catalog.json").read_text())
+               if s["repository"] == "danielmiessler/Fabric")
+    trace, = (s for s in fabric["sources"] if s["file"] == "fabric-study/evidence.json")
+    fabric["sources"] = [trace]
+    for item in (fabric, trace):
+        dest = demo / item["file"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(examples / item["file"], dest)
+    catalog = demo / "catalog.json"
+    catalog.write_text(json.dumps([*json.loads(catalog.read_text()), fabric], indent=2))
     for notice in ["LICENSE", "NOTICE"]:
         if (ROOT / notice).exists():
             shutil.copy(ROOT / notice, stage / notice)

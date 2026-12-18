@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070d10"><meta name="description" content="Explore a city built from Git history. Kaona is a local repository forensics CLI and MCP server.">
-<title>Kaona — Read between commits</title><link rel="stylesheet" href="./style.css"><script defer src="./study.js"></script><script defer src="./city.js"></script><script defer src="./evidence.js"></script><script defer src="./cases.js"></script></head>
+<title>Kaona — Git history investigation CLI and MCP server</title><link rel="stylesheet" href="./style.css"><script defer src="./study.js"></script><script defer src="./city.js"></script><script defer src="./evidence.js"></script><script defer src="./cases.js"></script></head>
 <body><header><a class="brand" href="#top" aria-label="Kaona home"><i aria-hidden="true">◈</i> kaona<span>.</span></a><nav><a href="#patch">Inside a commit</a><a href="#uses">Use cases</a><a href="#start">Quickstart ↗</a></nav></header>
 <main id="top"><section id="journey" aria-label="A Linux kernel patch, from skyline to merge">
 <div class="hero">
@@ -20,6 +20,5 @@
 <div class="case-spread"><div class="case-copy"><div id="case-kind"></div><h3 id="case-title"></h3><p id="case-text"></p><div id="case-proof" aria-label="Verify this scene’s artifacts"></div><div id="case-steps" aria-label="Story navigation"><button>1</button><button>2</button><button>3</button></div></div>
 <figure><canvas id="case-canvas" role="img"></canvas><figcaption><span id="case-tool"></span><span id="case-page"></span></figcaption></figure></div>
 </div></section>
-<section id="start" class="section"><div><h2>Run Kaona<span>.</span></h2><p>From a source checkout, build the Rust CLI and start the local evidence server. An MCP client can then read the bundled studies.</p></div><pre><code>cargo build --release --locked --target-dir target
-./target/release/kaona mcp --catalog examples/catalog.json</code></pre></section></main>
+<section id="start" class="section"><div><h2>Run Kaona<span>.</span></h2><p>Choose a desktop bundle from <a href="https://github.com/copyleftdev/kaona/releases">GitHub Releases</a> or build it from source. The <a href="https://github.com/copyleftdev/kaona#try-it-with-claude-desktop">install guide</a> covers both routes and shows how to verify the checksum.</p></div><div><p>“In Fabric, did the commit that added docs/swagger.json reach v1.4.349 or v1.4.350? Cite the commit and the release traces.”</p><p>Working from a checkout? <a href="https://github.com/copyleftdev/kaona#try-it-with-codex-cli">Run Kaona with Codex CLI.</a></p></div></section></main>
 <footer><a class="brand" href="#top">kaona<span>.</span></a><span>Repository forensics · Rust / MCP</span></footer></body></html>
