@@ -256,7 +256,12 @@ not exposed through MCP.
 
 New distinct graph publications are refused when the catalog contains 32 graphs.
 A server retains at most eight snapshots, each at most 512 MiB at successful
-publication. These are retained-state limits, not acquisition-time disk or memory
+publication. If a capture exceeds that limit, MCP reports the measured byte count.
+Git pack size can be much smaller than the retained data. If one revision is
+sufficient, retry with `revision` in place of `all_refs`. To trace releases in
+a larger history, run `kaona investigate --all-refs --store ./evidence /path/to/repo.git`
+and use the returned snapshot with `kaona trace-release`.
+These are retained-state limits, not acquisition-time disk or memory
 quotas. Derived work stages a separate copy of its store; this costs additional
 I/O and temporary space. Analysis replies over 4 MiB fail without publishing.
 There is no durable export/import or snapshot eviction tool: start a fresh server
