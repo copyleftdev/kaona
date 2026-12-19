@@ -1,6 +1,56 @@
 use super::*;
 use crate::{Store, string};
 
+const RETENTION_LIMIT_MIB: u64 = 512;
+const RETENTION_LIMIT_BYTES: u64 = RETENTION_LIMIT_MIB << 20;
+
+#[derive(Debug)]
+struct RetentionLimitExceeded(u64);
+
+impl std::fmt::Display for RetentionLimitExceeded {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Snapshot data exceeds the {RETENTION_LIMIT_MIB} MiB MCP retention limit ({} bytes measured). Choose a revision with less history or use the local CLI `kaona investigate` for the full capture",
+            self.0
+        )
+    }
+}
+
+impl std::error::Error for RetentionLimitExceeded {}
+
+fn check_retained_bytes(bytes: u64) -> Result<()> {
+    ensure!(
+        bytes <= RETENTION_LIMIT_BYTES,
+        RetentionLimitExceeded(bytes)
+    );
+    Ok(())
+}
+
+// Only the byte count is safe to return. Other errors can contain host paths.
+fn client_failure(error: &anyhow::Error, fallback: &str, state: &str) -> String {
+    match error.downcast_ref::<RetentionLimitExceeded>() {
+        Some(limit) => format!("{limit}; {state}"),
+        None => format!("{fallback}; {state}"),
+    }
+}
+
+fn retained_bytes(directory: &Path) -> Result<u64> {
+    let mut total = 0_u64;
+    for item in fs::read_dir(directory)? {
+        let item = item?;
+        let kind = item.file_type()?;
+        let bytes = if kind.is_dir() {
+            retained_bytes(&item.path())?
+        } else {
+            ensure!(kind.is_file(), "unexpected retained file type");
+            item.metadata()?.len()
+        };
+        total = total.checked_add(bytes).context("store size overflow")?;
+    }
+    Ok(total)
+}
+
 #[derive(clap::Args, Default)]
 pub(super) struct Workers {
     /// Explicitly authorize this local WhatTheDiff executable (no client-selected commands).
@@ -55,24 +105,6 @@ pub(super) struct Retained {
     artifacts: std::collections::BTreeSet<String>,
 }
 impl Retained {
-    fn validate_size(&self) -> Result<()> {
-        fn size(path: &Path, bytes: &mut u64) -> Result<()> {
-            for item in fs::read_dir(path)? {
-                let item = item?;
-                if item.file_type()?.is_dir() {
-                    size(&item.path(), bytes)?;
-                } else {
-                    ensure!(item.file_type()?.is_file(), "unexpected retained file type");
-                    *bytes = bytes
-                        .checked_add(item.metadata()?.len())
-                        .context("store size overflow")?;
-                    ensure!(*bytes <= 512 << 20, "retained store exceeds 512 MiB");
-                }
-            }
-            Ok(())
-        }
-        size(self.stage.path(), &mut 0)
-    }
     fn store(&self) -> Store {
         Store(self.stage.path().join("store"))
     }
@@ -120,7 +152,7 @@ fn copy_tree(source: &Path, target: &Path, size: &mut u64) -> Result<()> {
             *size = size
                 .checked_add(item.metadata()?.len())
                 .context("store size overflow")?;
-            ensure!(*size <= 512 << 20, "retained store exceeds 512 MiB");
+            check_retained_bytes(*size)?;
             fs::copy(item.path(), target.join(item.file_name()))?;
         }
     }
@@ -339,6 +371,8 @@ impl EvidenceServer {
                 )?;
                 let snapshot = string(&captured["snapshot"])?.to_owned();
                 let store = Store(stage.path().join("store"));
+                // Skip restoring history and building a graph if acquisition alone exceeds the limit.
+                check_retained_bytes(retained_bytes(&store.0)?)?;
                 let selected = if q.all_refs {
                     let restored = tempfile::tempdir()?;
                     let repo = git2::Repository::init_bare(restored.path())?;
@@ -392,10 +426,12 @@ impl EvidenceServer {
                     meta[key] = captured[key].clone();
                 }
                 meta["graph_published"] = json!(publication.is_some());
-                retained.validate_size()?;
+                check_retained_bytes(retained_bytes(retained.stage.path())?)?;
                 Ok((retained, publication, meta.to_string(), slot))
             };
-            result().map_err(|_| "Local repository ingestion failed; catalog unchanged".to_string())
+            result().map_err(|e| {
+                client_failure(&e, "Local repository ingestion failed", "catalog unchanged")
+            })
         })
         .await
         .map_err(|_| "ingestion worker failed".to_string())??;
@@ -476,7 +512,7 @@ impl EvidenceServer {
             let result = || -> Result<_> {
                 let mut retained = original.fork()?;
                 let (value, publication) = retained.run(q.operation, &workers, base.as_deref())?;
-                retained.validate_size()?;
+                check_retained_bytes(retained_bytes(retained.stage.path())?)?;
                 let text = serde_json::to_string(&value)?;
                 ensure!(
                     text.len() <= 4 << 20,
@@ -486,7 +522,7 @@ impl EvidenceServer {
             };
             result().map_err(|e| {
                 eprintln!("Snapshot analysis failed: {e:#}");
-                format!("{failure}; session unchanged")
+                client_failure(&e, failure, "session unchanged")
             })
         })
         .await
@@ -588,10 +624,7 @@ impl Retained {
                         .0
                         .join("indexes")
                         .join(format!("{}.sqlite", base.snapshot));
-                    ensure!(
-                        fs::metadata(&index)?.len() <= 512 << 20,
-                        "base index exceeds 512 MiB"
-                    );
+                    check_retained_bytes(fs::metadata(&index)?.len())?;
                     let directory = store.0.join("indexes");
                     fs::create_dir_all(&directory)?;
                     fs::copy(index, directory.join(format!("{}.sqlite", base.snapshot)))?;
@@ -890,6 +923,27 @@ mod tests {
                 .unwrap(),
         )
         .unwrap()
+    }
+    #[test]
+    fn retention_limit_counts_nested_files_and_only_exposes_the_size_error() {
+        let stage = tempfile::tempdir().unwrap();
+        let store = stage.path().join("store");
+        fs::create_dir(&store).unwrap();
+        fs::File::create(store.join("private-name"))
+            .unwrap()
+            .set_len(RETENTION_LIMIT_BYTES)
+            .unwrap();
+        check_retained_bytes(retained_bytes(stage.path()).unwrap()).unwrap();
+        fs::write(stage.path().join("graph"), [0u8; 8]).unwrap();
+        let error = check_retained_bytes(retained_bytes(stage.path()).unwrap()).unwrap_err();
+        let message = client_failure(&error, "Capture failed", "catalog unchanged");
+        assert!(message.contains("512 MiB") && message.contains("536870920 bytes"));
+        assert!(message.contains("kaona investigate") && message.ends_with("catalog unchanged"));
+        let other = anyhow::anyhow!("cannot read private-name");
+        assert_eq!(
+            client_failure(&other, "Capture failed", "catalog unchanged"),
+            "Capture failed; catalog unchanged"
+        );
     }
     async fn run(
         server: &EvidenceServer,
